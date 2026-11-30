@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOMA Ciclo 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Didact+Gothic&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+/* Visor del ciclo: escena oscura y cálida a pantalla completa, panel de fase abajo */
+:root{--bg:#160b10;--ink:#fbeef0;--mut:#c9a9b3;--rose:#e9879c;--deep:#c34966;--line:rgba(244,210,205,.18);--glass:rgba(40,20,28,.55);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Didact Gothic",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 18px);left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.logo{width:150px;height:52px;background:var(--rose);-webkit-mask:url(brand/logo-mask-sin-slogan.png) left center/contain no-repeat;mask:url(brand/logo-mask-sin-slogan.png) left center/contain no-repeat}
+.top h1{font:400 clamp(26px,4vw,44px) Gloock,serif;margin:4px 0 0;line-height:1.05;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--mut);font-size:14px;max-width:40ch}
+.tog{pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tog button{font:600 12.5px Montserrat,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;backdrop-filter:blur(10px)}
+.tog button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
+.panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(940px,calc(100% - 32px));background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:16px 20px;backdrop-filter:blur(14px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.panel{grid-template-columns:1fr}.hc{display:none}}
+.phase{font:700 12px Montserrat;letter-spacing:.14em;text-transform:uppercase;color:var(--rose)}
+.day{font:400 34px Gloock,serif;line-height:1}
+.desc{font-size:14px;color:var(--mut);margin-top:6px;line-height:1.45;min-height:3.9em}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.row input{flex:1;accent-color:var(--deep)}
+.play{width:38px;height:38px;border-radius:50%;border:0;background:var(--deep);color:#fff;font:700 14px Montserrat;cursor:pointer}
+.hc canvas{width:100%;height:120px;display:block}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font:600 11px Montserrat;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ar{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.ar.on{opacity:1}
+.ar .f{position:absolute;inset:14%;border:2px solid rgba(255,255,255,.55);border-radius:28px;box-shadow:0 0 0 2000px rgba(0,0,0,.12)}
+.ar .t{position:absolute;top:calc(14% - 34px);left:0;right:0;text-align:center;font:600 13px Montserrat}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<canvas id="c" aria-label="Modelo 3D animado del aparato reproductor y su ciclo"></canvas>
+<div class="top">
+  <div><div class="logo" role="img" aria-label="SOMA"></div><h1>Tu ciclo, por dentro</h1><p>Gira con el dedo, acerca y recorre los 28 días. Así se verá en la app y en realidad aumentada sobre tu mesa.</p></div>
+  <div class="tog"><button id="bCut" aria-pressed="false">Ver por dentro</button><button id="bAR" aria-pressed="false">Modo mesa (RA)</button></div>
+</div>
+<div class="ar" id="ar"><div class="t">Vista previa de realidad aumentada · en la app se coloca sobre tu mesa</div><div class="f"></div></div>
+<div class="panel">
+  <div>
+    <div class="phase" id="ph">Fase menstrual</div>
+    <div class="day" id="dy">Día 1</div>
+    <div class="desc" id="ds"></div>
+    <div class="row"><button class="play" id="play" aria-label="Reproducir el ciclo">▶</button><input id="day" type="range" min="1" max="28" step="0.05" value="1" aria-label="Día del ciclo"></div>
+  </div>
+  <div class="hc"><canvas id="hc" width="600" height="160" aria-label="Niveles hormonales del ciclo"></canvas>
+    <div class="leg"><span><i style="background:#f08aa6"></i>Estrógeno</span><span><i style="background:#f2c46d"></i>Progesterona</span><span><i style="background:#8fd3c8"></i>LH</span><span><i style="background:#b9a3ff"></i>FSH</span></div></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const canvas=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.localClippingEnabled=true;R.shadowMap.enabled=true;
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,.1,200);cam.position.set(0,1.0,31);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,-1.2,0);ctl.minDistance=10;ctl.maxDistance=40;ctl.autoRotate=true;ctl.autoRotateSpeed=.35;
+{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;}
+S.background=null;
+// fondo: gradiente radial cálido
+{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const gr=g.createRadialGradient(256,230,20,256,256,360);gr.addColorStop(0,'#3a1622');gr.addColorStop(.55,'#1d0c13');gr.addColorStop(1,'#0e070a');g.fillStyle=gr;g.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;S.background=t;}
+const key=new THREE.DirectionalLight(0xfff1ea,1.6);key.position.set(6,10,12);key.castShadow=true;S.add(key);
+const rim=new THREE.DirectionalLight(0xff8fa8,2.6);rim.position.set(-10,4,-10);S.add(rim);
+const rim2=new THREE.DirectionalLight(0xffc7b0,1.2);rim2.position.set(10,-6,-6);S.add(rim2);
+S.add(new THREE.HemisphereLight(0xffe3e6,0x3a1020,.5));
+
+/* ---------- texturas procedurales: venas y relieve ---------- */
+function tissueTex(base,vein,seed=1){
+  const W=1024,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,W,W);
+  let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  // moteado suave
+  for(let i=0;i<2600;i++){const x=rnd()*W,y=rnd()*W,r=4+rnd()*26;const a=rnd()*.06;g.fillStyle=`rgba(${rnd()<.5?'255,220,225':'120,20,40'},${a})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  // venas ramificadas
+  function branch(x,y,a,w,d){for(let k=0;k<60&&w>.3;k++){const nx=x+Math.cos(a)*7,ny=y+Math.sin(a)*7;g.strokeStyle=vein;g.globalAlpha=.25+.45*(w/4);g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();x=nx;y=ny;a+=(rnd()-.5)*.5;w*=.985;if(d<4&&rnd()<.06)branch(x,y,a+(rnd()<.5?-1:1)*(.5+rnd()*.6),w*.7,d+1)}}
+  for(let i=0;i<14;i++)branch(rnd()*W,rnd()*W,rnd()*6.3,2.5+rnd()*2.2,0);
+  g.globalAlpha=1;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+  // mapa de relieve en escala de grises
+  const b=document.createElement('canvas');b.width=b.height=W;const h=b.getContext('2d');h.filter='grayscale(1) contrast(1.4)';h.drawImage(c,0,0);const bt=new THREE.CanvasTexture(b);bt.wrapS=bt.wrapT=THREE.RepeatWrapping;
+  return [t,bt];
+}
+/* material con vida: desplazamiento de ruido, pulso y brillo de borde (simula luz bajo la piel) */
+const U={uTime:{value:0},uPulse:{value:0},uCut:{value:0}};
+function organMat(base,vein,seed,opts={}){
+  const [map,bump]=tissueTex(base,vein,seed);
+  const m=new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:.6,roughness:.42,clearcoat:.85,clearcoatRoughness:.28,sheen:.3,sheenColor:new THREE.Color(0xffc2cc),sheenRoughness:.5,...opts});
+  m.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,U);
+    sh.vertexShader=`uniform float uTime;uniform float uPulse;
+    vec3 h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(vec3(p.x*p.y*p.z,p.x+p.y*p.z,p.x*p.y+p.z));}
+    float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i).x,h3(i+vec3(1,0,0)).x,f.x),mix(h3(i+vec3(0,1,0)).x,h3(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(h3(i+vec3(0,0,1)).x,h3(i+vec3(1,0,1)).x,f.x),mix(h3(i+vec3(0,1,1)).x,h3(i+vec3(1,1,1)).x,f.x),f.y),f.z);}
+    `+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      float n=vn(position*1.6+vec3(0.,uTime*.25,0.))*.18-.09;
+      float w=sin(position.y*2.2-uTime*1.6)*.03;
+      transformed+=normal*(n+w+uPulse*.06);`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
+      float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.4);
+      gl_FragColor.rgb+=vec3(1.,.38,.45)*fr*.42;`);
+  };
+  return m;
+}
+const matUterus=organMat('#c25366','#7a1830',3);
+const matTube=organMat('#d4727f','#8a2236',7);
+const matOvary=organMat('#e3a29f','#9a4048',11,{roughness:.55});
+const matCervix=organMat('#c95e6e','#7a1830',5);
+const clipPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+[matUterus,matCervix].forEach(m=>m.clippingPlanes=[]);
+
+/* ---------- anatomía ---------- */
+const root=new THREE.Group();S.add(root);
+// útero (cuerpo en forma de pera)
+const prof=new THREE.SplineCurve([[0.01,4.95],[1.25,4.8],[2.35,4.3],[3.15,3.05],[3.42,1.9],[3.3,.6],[2.8,-.8],[2.15,-1.95],[1.65,-2.9],[1.45,-3.8],[1.35,-4.7],[1.2,-5.35],[0.01,-5.6]].map(([r,y])=>new THREE.Vector2(r,y))).getPoints(80);
+const uGeo=new THREE.LatheGeometry(prof,128);uGeo.scale(1,1,.72);
+const uterus=new THREE.Mesh(uGeo,matUterus);uterus.castShadow=true;root.add(uterus);
+// endometrio (capa interna) visible en corte
+const endoMat=new THREE.MeshPhysicalMaterial({color:0x8e1027,roughness:.35,clearcoat:1,clearcoatRoughness:.15,emissive:0x3a0410,side:THREE.DoubleSide,sheen:1,sheenColor:new THREE.Color(0xff6a85)});
+const endoProf=[[0,3.3],[1.0,3.2],[1.9,2.7],[2.2,1.6],[2.1,.4],[1.6,-.9],[1.0,-2.0],[.5,-3.0],[.35,-4.6],[0,-5.0]].map(([r,y])=>new THREE.Vector2(r,y));
+const endo=new THREE.Mesh(new THREE.LatheGeometry(endoProf,96),endoMat);endo.geometry.scale(1,1,.6);endo.visible=false;root.add(endo);
+// trompas de Falopio con fimbrias
+const tubes=[],fimbs=[];
+[-1,1].forEach(s=>{
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(s*2.8,3.2,0),new THREE.Vector3(s*4.6,3.9,.3),new THREE.Vector3(s*6.4,3.6,.7),new THREE.Vector3(s*7.6,2.4,.5),new THREE.Vector3(s*7.7,1.0,.1),new THREE.Vector3(s*7.0,.2,-.2)]);
+  const tg=new THREE.TubeGeometry(curve,160,1,24,false);
+  // grosor variable: istmo delgado, ámpula ancha
+  const p=tg.attributes.position,uv=tg.attributes.uv,n=new THREE.Vector3(),c=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){const t=uv.getX(i);curve.getPointAt(t,c);n.set(p.getX(i),p.getY(i),p.getZ(i)).sub(c);const r=.32+.38*Math.pow(t,1.6)+(t>.9?(t-.9)*3.2:0);n.multiplyScalar(r);p.setXYZ(i,c.x+n.x,c.y+n.y,c.z+n.z)}
+  tg.computeVertexNormals();
+  const tube=new THREE.Mesh(tg,matTube);tube.castShadow=true;root.add(tube);tubes.push({curve,s});
+  // fimbrias
+  const end=curve.getPointAt(1),dir=curve.getTangentAt(1);
+  for(let k=0;k<11;k++){const a=k/11*Math.PI*2+Math.random()*.3;const off=new THREE.Vector3(Math.cos(a)*.55,Math.sin(a)*.35,Math.sin(a)*.55);const curl=new THREE.Vector3(Math.cos(a+1.2),Math.sin(a+1.2)*.6,Math.sin(a+1.2)).multiplyScalar(.45+Math.random()*.3);
+    const fc=new THREE.CatmullRomCurve3([end.clone().add(off.clone().multiplyScalar(.5)),end.clone().add(dir.clone().multiplyScalar(.35)).add(off.clone().multiplyScalar(1.1)),end.clone().add(dir.clone().multiplyScalar(.7)).add(off.clone().multiplyScalar(1.5)).add(curl),end.clone().add(dir.clone().multiplyScalar(.75)).add(off.clone().multiplyScalar(1.9)).add(curl.clone().multiplyScalar(2.2))]);
+    const fg=new THREE.TubeGeometry(fc,24,.13,8,false);const fp=fg.attributes.position,fu=fg.attributes.uv,cc=new THREE.Vector3(),nn=new THREE.Vector3();
+    for(let i=0;i<fp.count;i++){const t=fu.getX(i);fc.getPointAt(t,cc);nn.set(fp.getX(i),fp.getY(i),fp.getZ(i)).sub(cc).multiplyScalar(1-.75*t);fp.setXYZ(i,cc.x+nn.x,cc.y+nn.y,cc.z+nn.z)}
+    fg.computeVertexNormals();const f=new THREE.Mesh(fg,matTube);f.userData={k,base:f.rotation.clone()};root.add(f);fimbs.push(f)}
+});
+// ovarios con folículos
+const ovaries=[],follicles=[];
+[-1,1].forEach(s=>{
+  const g=new THREE.SphereGeometry(1,64,48);g.scale(1.55,1.0,.95);
+  const o=new THREE.Mesh(g,matOvary);o.position.set(s*5.4,.7,-.9);o.rotation.z=s*.35;o.castShadow=true;root.add(o);ovaries.push(o);
+  // ligamento ovárico
+  const lc=new THREE.CatmullRomCurve3([new THREE.Vector3(s*3.0,1.9,-.3),new THREE.Vector3(s*4.0,1.3,-.7),new THREE.Vector3(s*4.3,.9,-.9)]);
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(lc,20,.17,10,false),matTube));
+  // folículos pequeños
+  for(let k=0;k<9;k++){const v=new THREE.Vector3().randomDirection();v.z=Math.abs(v.z)*.8+.2;v.normalize();const f=new THREE.Mesh(new THREE.SphereGeometry(.16+Math.random()*.1,20,16),new THREE.MeshPhysicalMaterial({color:0xffe6e1,roughness:.1,transmission:.6,thickness:.3,clearcoat:1}));f.position.copy(v.multiply(new THREE.Vector3(1.5,1,.92)));o.add(f)}
+});
+// folículo dominante, óvulo y cuerpo lúteo (ovario derecho)
+const domF=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshPhysicalMaterial({color:0xfff0ea,roughness:.05,transmission:.75,thickness:.6,clearcoat:1,ior:1.35}));domF.position.set(.6,.45,.7);ovaries[1].add(domF);
+const egg=new THREE.Mesh(new THREE.SphereGeometry(.22,32,24),new THREE.MeshStandardMaterial({color:0xfff6e6,emissive:0xffd6a8,emissiveIntensity:2.2}));root.add(egg);
+const lut=new THREE.Mesh(new THREE.SphereGeometry(1,40,30),organMat('#e8b45c','#a8641e',13,{roughness:.5}));lut.position.set(.6,.45,.7);ovaries[1].add(lut);
+// cuello uterino y vagina (corte)
+const cg=new THREE.LatheGeometry(new THREE.SplineCurve([[1.3,-5.0],[1.2,-5.8],[1.35,-6.6],[1.75,-7.6],[2.0,-8.8]].map(([r,y])=>new THREE.Vector2(r,y))).getPoints(30),96);cg.scale(1,1,.72);
+const cervix=new THREE.Mesh(cg,matCervix);root.add(cervix);
+// partículas: hormonas
+const NP=380,pg=new THREE.BufferGeometry(),pp=new Float32Array(NP*3),pc=new Float32Array(NP*3),pk=new Float32Array(NP);
+const HC=[new THREE.Color(0xf08aa6),new THREE.Color(0xf2c46d),new THREE.Color(0x8fd3c8),new THREE.Color(0xb9a3ff)];
+for(let i=0;i<NP;i++){pp[i*3]=(Math.random()-.5)*22;pp[i*3+1]=(Math.random()-.5)*14;pp[i*3+2]=(Math.random()-.5)*10;pk[i]=i%4;HC[i%4].toArray(pc,i*3)}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+const spr=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.22,map:spr,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9}));S.add(pts);
+// gotas de flujo menstrual
+const drops=[];for(let i=0;i<26;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.1,16,12),new THREE.MeshPhysicalMaterial({color:0x8a0c22,roughness:.1,clearcoat:1,transmission:.2,thickness:.2}));d.userData={t:Math.random(),x:(Math.random()-.5)*1.2,z:(Math.random()-.5)*.8};root.add(d);drops.push(d)}
+// sombra suave en el piso (modo mesa)
+const floor=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.ShadowMaterial({opacity:.35}));floor.rotation.x=-Math.PI/2;floor.position.y=-9.4;floor.receiveShadow=true;S.add(floor);
+root.rotation.x=.08;
+
+/* ---------- ciclo y hormonas ---------- */
+const gauss=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s));
+const H={est:d=>.25+.75*gauss(d,13,2.6)+.35*gauss(d,21,3),pro:d=>.08+.92*gauss(d,21,3.2),lh:d=>.08+.95*gauss(d,14,.9),fsh:d=>.2+.35*gauss(d,3,3)+.5*gauss(d,13.5,1.1)};
+const PH=[[1,5,'Fase menstrual','El endometrio se desprende y sale como flujo. El útero se contrae para expulsarlo: por eso aparecen los cólicos. El calor relaja el músculo y mejora la circulación.'],
+ [6,13,'Fase folicular','Sube el estrógeno. En el ovario crece un folículo dominante y el endometrio se vuelve a engrosar. Muchas personas sienten más energía.'],
+ [13.5,15.5,'Ovulación','El pico de LH libera el óvulo, que entra a la trompa por las fimbrias. Es la ventana más fértil del ciclo.'],
+ [15.5,28.5,'Fase lútea','El cuerpo lúteo produce progesterona y el endometrio se prepara. Si no hay embarazo, las hormonas bajan y llega el siguiente periodo.']];
+const hc=document.getElementById('hc'),hg=hc.getContext('2d');
+function drawH(day){hg.clearRect(0,0,600,160);const cols=['#f08aa6','#f2c46d','#8fd3c8','#b9a3ff'];[H.est,H.pro,H.lh,H.fsh].forEach((f,i)=>{hg.strokeStyle=cols[i];hg.lineWidth=3;hg.beginPath();for(let x=0;x<=600;x+=4){const d=1+x/600*27;const y=150-f(d)*130;x?hg.lineTo(x,y):hg.moveTo(x,y)}hg.stroke()});
+  const x=(day-1)/27*600;hg.strokeStyle='rgba(255,255,255,.8)';hg.lineWidth=2;hg.setLineDash([5,5]);hg.beginPath();hg.moveTo(x,0);hg.lineTo(x,160);hg.stroke();hg.setLineDash([])}
+let day=1,playing=true;const $=id=>document.getElementById(id);
+function setDay(d){day=d;$('day').value=d;const p=PH.find(p=>d>=p[0]&&d<p[1])||PH[0];$('ph').textContent=p[2];$('dy').textContent='Día '+Math.floor(d);$('ds').textContent=p[3];drawH(d)}
+$('day').addEventListener('input',e=>{playing=false;$('play').textContent='▶';setDay(+e.target.value)});
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'❚❚':'▶'});$('play').textContent='❚❚';
+const press=(b,on)=>b.setAttribute('aria-pressed',on);
+let cut=false;$('bCut').onclick=()=>{cut=!cut;press($('bCut'),cut);[matUterus,matCervix].forEach(m=>{m.clippingPlanes=cut?[clipPlane]:[];m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true});endo.visible=cut};
+let ar=false;$('bAR').onclick=()=>{ar=!ar;press($('bAR'),ar);$('ar').classList.toggle('on',ar);S.background=ar?arBg:bgTex;floor.visible=true;root.scale.setScalar(ar?.62:1);root.position.y=ar?-3.2:0};
+const bgTex=S.background;const arBg=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#cdb7a8');gr.addColorStop(.58,'#bfa595');gr.addColorStop(.6,'#a07c62');gr.addColorStop(1,'#6e4e3a');g.fillStyle=gr;g.fillRect(0,0,512,512);for(let i=0;i<60;i++){g.strokeStyle='rgba(60,30,20,.08)';g.beginPath();g.moveTo(0,310+i*3.4);g.bezierCurveTo(150,300+i*3.6,350,330+i*3.1,512,305+i*3.5);g.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+
+/* ---------- render ---------- */
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.28,.5,.9);comp.addPass(bloom);comp.addPass(new OutputPass());
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);comp.setSize(w,h);cam.aspect=w/h;cam.fov=w<700?44:32;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();setDay(1);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock=new THREE.Clock(),tmp=new THREE.Vector3();
+function tick(){
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;U.uTime.value=t;
+  if(playing&&!reduce){let d=day+dt*1.15;if(d>=28.9)d=1;setDay(d)}
+  const menst=day<6?1-(day-1)/5:0;
+  // latido doble (~68 lpm) y contracciones más fuertes en la menstruación
+  const bt=(t*1.13)%1,beat=Math.exp(-((bt-.08)**2)/.0016)+.6*Math.exp(-((bt-.28)**2)/.0016);
+  U.uPulse.value=beat*.6+menst*Math.max(0,Math.sin(t*1.4))*1.2;
+  uterus.scale.setScalar(1+beat*.006+menst*Math.max(0,Math.sin(t*1.4))*.018);
+  // endometrio: grosor según el día
+  const thick=day<6?.55-.35*(day-1)/5:day<14?.25+.6*(day-6)/8:.85+.15*Math.sin((day-14)/14*Math.PI);endo.scale.set(.75+thick*.3,1,.75+thick*.3);
+  // folículo dominante, óvulo y cuerpo lúteo
+  const fsz=day>=6&&day<14.5?.25+.55*(day-6)/8.5:0;domF.visible=fsz>0;domF.scale.setScalar(Math.max(.01,fsz));
+  const ls=day>=15&&day<27?Math.min(1,(day-15)/3)*.62*(day>24?1-(day-24)/3:1):0;lut.visible=ls>.02;lut.scale.setScalar(Math.max(.01,ls));
+  const right=tubes.find(x=>x.s===1).curve;
+  if(day>=14&&day<20){egg.visible=true;const k=Math.min(1,(day-14)/6);right.getPointAt(1-k,tmp);egg.position.copy(tmp)}else egg.visible=false;
+  // fimbrias que se mueven
+  fimbs.forEach(f=>{f.rotation.x=Math.sin(t*1.7+f.userData.k)*.05;f.rotation.y=Math.cos(t*1.3+f.userData.k)*.04});
+  // hormonas flotando, densidad según niveles
+  const lv=[H.est(day),H.pro(day),H.lh(day),H.fsh(day)];const pa=pg.attributes.position;
+  for(let i=0;i<NP;i++){let y=pa.getY(i)+dt*(.25+.2*(i%7)/7);if(y>7)y=-7;pa.setY(i,y);pa.setX(i,pa.getX(i)+Math.sin(t*.4+i)*.004);
+    const on=(i/NP)<lv[pk[i]]*.9;HC[pk[i]].clone().multiplyScalar(on?1:0).toArray(pg.attributes.color.array,i*3)}
+  pa.needsUpdate=true;pg.attributes.color.needsUpdate=true;
+  // gotas durante la menstruación
+  drops.forEach(d=>{d.visible=menst>.05;if(!d.visible)return;d.userData.t=(d.userData.t+dt*.35)%1;const k=d.userData.t;d.position.set(d.userData.x*(1-k*.4),-5.2-k*4.2,d.userData.z);d.scale.setScalar((1-k*.5)*(.6+menst))});
+  ctl.update();comp.render();requestAnimationFrame(tick);
+}
+tick();
+window.__soma={setDay,setPlaying:v=>{playing=v},cut:()=>$('bCut').click(),cam,ctl};
+</script>

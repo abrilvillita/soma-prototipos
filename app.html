@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOMA App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Gloock&display=swap">
+<style>
+/* App SOMA: en el teléfono ocupa toda la pantalla; en escritorio se muestra dentro de un marco de iPhone con un selector de pantallas al lado */
+:root{--p0:#fff6f4;--p1:#F4D2CD;--p2:#ECB7B4;--p3:#E49C9D;--p4:#DB858B;--p5:#D3707C;--p6:#CB5C70;--p7:#C34966;
+  --bg:#fff6f4;--card:#ffffff;--ink:#4a2530;--mut:#94707a;--line:#f1dcdd;--jelly1:#f7c9cc;--jelly2:#e27c92;
+  --f-d:"Gloock",Georgia,serif;--f-s:"Playfair Display",Georgia,serif;--f-u:"Jost","Futura",system-ui,sans-serif;color-scheme:light}
+:root[data-app="dark"]{--bg:#1e1216;--card:#2a1a20;--ink:#fbe9ec;--mut:#c59aa6;--line:#3d2730;--jelly1:#7a2d42;--jelly2:#c34966;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#f4dcd8 url(brand/marmol.jpg) center/cover fixed;font-family:var(--f-u);color:var(--ink);display:flex;justify-content:center;align-items:center;gap:48px}
+.side{width:300px;color:#4a2530}
+.side .lg{width:220px;height:80px;background:#C34966;-webkit-mask:url(brand/logo-mask-sin-slogan.png) left center/contain no-repeat;mask:url(brand/logo-mask-sin-slogan.png) left center/contain no-repeat}
+.side h1{font:500 30px/1.1 var(--f-s);margin:10px 0 6px}
+.side p{font-size:14.5px;line-height:1.5;color:#6d4450;margin:0 0 14px}
+.side button{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 16px;border-radius:16px;border:1px solid rgba(195,73,102,.25);background:rgba(255,255,255,.7);font:600 14px var(--f-u);color:#4a2530;cursor:pointer;backdrop-filter:blur(8px)}
+.side button[aria-pressed="true"]{background:#C34966;color:#fff;border-color:#C34966}
+.device{width:392px;height:830px;border-radius:62px;background:#2b1a20;padding:13px;box-shadow:0 40px 90px rgba(90,20,40,.35),inset 0 0 0 2px #4a3038;flex:none;position:relative}
+.app{width:100%;height:100%;border-radius:50px;overflow:hidden;background:var(--bg);position:relative;transition:background .4s}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:30}
+@media (max-width:820px){body{display:block;background:var(--bg)}.side{display:none}.device{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:none}.app{border-radius:0}.island{display:none}}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0;font:600 14px var(--f-u);z-index:20}
+.screen{position:absolute;inset:0;padding:66px 20px 104px;overflow-y:auto;display:none;scrollbar-width:none}
+.screen.on{display:block;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.h{font:500 28px/1.1 var(--f-s);margin:0}.sub{font-size:14px;color:var(--mut);margin:4px 0 0}
+.lbl{font:600 11.5px var(--f-u);letter-spacing:.16em;text-transform:uppercase;color:var(--p7)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;margin-top:14px;position:relative;overflow:hidden}
+.marble{background:url(brand/marmol.jpg) center/cover;color:#4a2530;border:0}
+.jelly{border:0;border-radius:999px;padding:11px 16px;font:600 13.5px var(--f-u);color:#7d2340;cursor:pointer;
+  background:radial-gradient(120% 140% at 30% 20%,rgba(255,255,255,.95),rgba(255,255,255,0) 42%),linear-gradient(180deg,var(--jelly1),#f2a9b3);
+  box-shadow:inset 0 -6px 12px rgba(195,73,102,.25),inset 0 2px 3px rgba(255,255,255,.9),0 6px 14px rgba(195,73,102,.18);transition:transform .15s}
+.jelly:active{transform:scale(.94)}
+.jelly.on{color:#fff;background:radial-gradient(120% 140% at 30% 20%,rgba(255,255,255,.7),rgba(255,255,255,0) 40%),linear-gradient(180deg,#e27c92,#C34966)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{position:absolute;left:14px;right:14px;bottom:16px;height:72px;border-radius:30px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:25}
+.tabs button{border:0;background:none;font:600 10.5px var(--f-u);color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px}
+.tabs svg{width:24px;height:24px}
+.tabs button.on{color:var(--p7)}
+/* anillo del ciclo con gelatina */
+.ringwrap{position:relative;width:258px;height:258px;margin:12px auto 4px}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#C34966 0 17%,#ECB7B4 17% 45%,#A5BDB9 45% 52%,#F4D2CD 52% 100%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%);filter:drop-shadow(0 10px 18px rgba(195,73,102,.25))}
+.ring:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(70% 60% at 35% 20%,rgba(255,255,255,.75),transparent 45%)}
+.dot{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e27c92 60%,#C34966);box-shadow:0 4px 10px rgba(195,73,102,.5);transform:translate(-50%,-50%)}
+.center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.center b{display:block;font:400 76px/1 var(--f-d);color:var(--p7)}
+.center span{font-size:13px;color:var(--mut)}
+.masc{position:absolute;right:-6px;bottom:-14px;width:96px;filter:drop-shadow(0 8px 14px rgba(120,20,50,.2));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+/* control del parche */
+.dial{position:relative;width:270px;height:270px;margin:8px auto;touch-action:none;cursor:grab}
+.dial .track{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,#C34966 0 var(--a),var(--line) var(--a) 75%,transparent 75%);-webkit-mask:radial-gradient(circle,transparent 61%,#000 62%);mask:radial-gradient(circle,transparent 61%,#000 62%)}
+.dial .blob{position:absolute;inset:44px;border-radius:50%;background:radial-gradient(60% 55% at 35% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 50%),radial-gradient(circle at 50% 60%,#f6b8bf,#e27c92 70%,#C34966);box-shadow:inset 0 -18px 30px rgba(140,20,50,.35),0 18px 40px rgba(195,73,102,.35);display:grid;place-items:center;text-align:center;color:#fff;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03)}}
+.dial .blob b{font:400 64px/1 var(--f-d)}.dial .blob small{font:600 12px var(--f-u);letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.wave{height:46px;width:100%;display:block}
+.ripple{position:absolute;inset:44px;border-radius:50%;border:3px solid #e27c92;opacity:0;pointer-events:none}
+.ripple.go{animation:rip .7s ease-out}
+@keyframes rip{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+.msg{max-width:86%;padding:11px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.45;margin:8px 0}
+.msg.me{margin-left:auto;background:linear-gradient(180deg,#e27c92,#C34966);color:#fff;border:0;border-bottom-right-radius:6px}
+.msg.ai{border-bottom-left-radius:6px}
+.src{display:inline-block;margin-top:8px;font:600 11px var(--f-u);color:var(--p7);background:var(--p1);padding:4px 10px;border-radius:999px}
+canvas.three{width:100%;display:block;border-radius:22px}
+.toggle{width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .25s}
+.toggle[aria-pressed="true"]{background:#C34966}.toggle[aria-pressed="true"]:after{left:25px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}.li:last-child{border:0}
+.watch{width:190px;height:226px;border-radius:56px;background:#2b1a20;padding:13px;margin:0 auto;box-shadow:0 18px 40px rgba(90,20,40,.3)}
+.watch .f{width:100%;height:100%;border-radius:44px;background:#0d0709;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.lock{border-radius:26px;padding:16px;background:linear-gradient(160deg,#C34966,#ECB7B4);color:#fff}
+.splash{position:absolute;inset:0;z-index:28;background:url(brand/agua.jpg) 0% 0%/520% auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;transition:opacity .5s}
+.splash .lg2{width:290px;height:120px;background:linear-gradient(180deg,#fff,#F4D2CD);-webkit-mask:url(brand/logo-mask.png) center/contain no-repeat;mask:url(brand/logo-mask.png) center/contain no-repeat}
+.splash img{width:150px;margin-top:24px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 12px 24px rgba(120,20,50,.3))}
+.splash .step{width:100%;margin-top:26px;background:rgba(255,255,255,.88);border-radius:26px;padding:16px;color:#4a2530;text-align:left}
+button:focus-visible{outline:2px solid var(--p7);outline-offset:2px}
+</style>
+
+<aside class="side">
+  <div class="lg" role="img" aria-label="SOMA"></div>
+  <h1>Prototipo de la app</h1>
+  <p>Toca, desliza y prueba. En un teléfono se abre a pantalla completa. Los datos son de ejemplo.</p>
+  <div id="nav"></div>
+</aside>
+<div class="device"><div class="app" id="app"><div class="island"></div>
+  <div class="status"><span id="clock">9:41</span><span>●●● 78%</span></div>
+
+  <!-- bienvenida -->
+  <div class="splash" id="splash">
+    <div class="lg2" role="img" aria-label="SOMA · Hecho para tu ciclo"></div>
+    <img src="brand/mascota-frente.png" alt="Ajolote de SOMA">
+    <div class="step"><div class="lbl">Antes de empezar</div>
+      <div style="margin-top:10px;font:600 13px var(--f-u)">Idioma</div><div class="row" style="margin-top:6px" data-group="lang"><button class="jelly on">Español</button><button class="jelly">English</button><button class="jelly">Português</button></div>
+      <div style="margin-top:12px;font:600 13px var(--f-u)">Tema</div><div class="row" style="margin-top:6px" data-group="theme"><button class="jelly on" data-t="light">Claro</button><button class="jelly" data-t="dark">Oscuro</button></div>
+      <button class="jelly on" id="start" style="width:100%;margin-top:16px;padding:15px;font-size:15px">Crear mi cuenta</button></div>
+  </div>
+
+  <!-- inicio -->
+  <section class="screen on" id="s-home">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lbl">Jueves 26 de noviembre</div><h2 class="h">Hola de nuevo</h2></div><button class="jelly" data-go="s-chat" style="padding:8px 12px">Ajolote</button></div>
+    <div class="ringwrap"><div class="ring"></div><div class="dot" style="left:83%;top:20%"></div><div class="center"><div><b>5</b><span>días para tu periodo</span><br><span class="lbl" style="display:inline-block;margin-top:8px">Fase lútea · día 24</span></div></div></div>
+    <div class="card marble"><img class="masc" src="brand/mascota-perfil.png" alt=""><div class="lbl" style="color:#8a1f3a">Calor preventivo</div><div style="font:500 20px var(--f-s);margin-top:4px;max-width:70%">¿Lo enciendo el lunes a las 8:00?</div><div class="row" style="margin-top:12px"><button class="jelly on">Programar</button><button class="jelly">Ahora no</button></div></div>
+    <div class="card"><div class="lbl">¿Cómo te sientes hoy?</div><div class="row" style="margin-top:10px" data-multi><button class="jelly">Cólicos</button><button class="jelly">Cansancio</button><button class="jelly">Antojos</button><button class="jelly">Hinchazón</button><button class="jelly">Ánimo bajo</button><button class="jelly">Me siento bien</button></div></div>
+  </section>
+
+  <!-- parche -->
+  <section class="screen" id="s-patch">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="lbl">Conectado · 78%</div><h2 class="h">Tu SOMA Pro</h2></div><button class="toggle" id="power" aria-pressed="true" aria-label="Encender o apagar el parche"></button></div>
+    <div class="dial" id="dial" style="--a:41%"><div class="track"></div><div class="ripple" id="rip"></div><div class="blob"><div><b id="temp">40°</b><small id="tlabel">calor medio</small></div></div></div>
+    <p class="sub" style="text-align:center;margin-top:-4px">Gira la gelatina para ajustar · 38 a 42 °C</p>
+    <div class="card"><div class="lbl">Vibración</div><canvas class="wave" id="wave" width="600" height="92"></canvas><div class="row" data-group="vib"><button class="jelly on" data-v="0">Ola</button><button class="jelly" data-v="1">Pulso</button><button class="jelly" data-v="2">Latido</button></div></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="lbl">TENS · solo Pro</div><div style="font:400 30px var(--f-d);margin-top:4px"><span id="tens">6</span><span style="font:500 14px var(--f-u);color:var(--mut)"> de 15</span></div></div><div class="row"><button class="jelly" id="tm">−</button><button class="jelly on" id="tp">+</button></div></div>
+    <p class="sub" style="text-align:center">Se apaga sola en 22 min · doble toque en el núcleo para pausar</p>
+  </section>
+
+  <!-- ciclo 3D -->
+  <section class="screen" id="s-cycle">
+    <div class="lbl">Tu cuerpo hoy</div><h2 class="h">Fase lútea</h2><p class="sub">La progesterona sube para preparar el endometrio. Si no hay embarazo, baja y llega tu periodo.</p>
+    <div class="card" style="padding:0;background:#160b10;border:0"><canvas class="three" id="organ" width="700" height="760" style="height:380px"></canvas></div>
+    <div class="row" style="margin-top:12px" data-group="ph"><button class="jelly">Menstrual</button><button class="jelly">Folicular</button><button class="jelly">Ovulación</button><button class="jelly on">Lútea</button></div>
+    <button class="jelly on" style="width:100%;margin-top:12px;padding:15px">Verlo en tu mesa (realidad aumentada)</button>
+  </section>
+
+  <!-- ajolote IA -->
+  <section class="screen" id="s-chat">
+    <div style="display:flex;gap:12px;align-items:center"><canvas id="axo" width="200" height="200" style="width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#fff,#F4D2CD)"></canvas><div><div class="lbl">SOMA+</div><h2 class="h" style="font-size:24px">Pregúntale al ajolote</h2><p class="sub">Responde con fuentes revisadas</p></div></div>
+    <div class="msg">Este mes me duele más que otros, ¿es normal?</div>
+    <div class="msg ai">Puede variar entre ciclos. Veo que llevas 3 ciclos con dolor de 8 o más: eso vale la pena platicarlo con tu ginecóloga. ¿Te preparo un reporte para llevar?<br><span class="src">2 guías clínicas</span></div>
+    <div class="msg me">Sí, porfa</div>
+    <div class="card marble"><div class="lbl" style="color:#8a1f3a">Listo</div><div style="font:500 19px var(--f-s);margin-top:4px">Reporte de 3 ciclos</div><p class="sub" style="color:#6d4450">Dolor, duración, síntomas y uso del parche</p></div>
+    <div class="row" style="margin-top:14px"><button class="jelly">¿Qué es la fase lútea?</button><button class="jelly">Ideas para el cólico</button></div>
+  </section>
+
+  <!-- más: reloj, widgets, privacidad -->
+  <section class="screen" id="s-more">
+    <div class="lbl">Tu cuenta</div><h2 class="h">Perfil y privacidad</h2>
+    <div class="card"><div class="li"><span>Modo oscuro</span><button class="toggle" id="dark" aria-pressed="false" aria-label="Modo oscuro"></button></div><div class="li"><span>Cifrado de extremo a extremo</span><button class="toggle" aria-pressed="true" aria-label="Cifrado"></button></div><div class="li"><span>Bloqueo con Face ID</span><button class="toggle" aria-pressed="true" aria-label="Face ID"></button></div><div class="li"><span>Modo invitada</span><button class="toggle" aria-pressed="false" aria-label="Modo invitada"></button></div><div class="li"><span>Recordatorio de Papanicolaou</span><span class="lbl">Mar 2027</span></div></div>
+    <div class="card"><div class="lbl">En tu reloj</div><div class="watch" style="margin-top:12px"><div class="f"><div class="lbl" style="color:#ECB7B4">Día 24</div><div style="font:400 52px var(--f-d)">40°</div><div class="row"><button class="jelly on" style="padding:6px 12px">−</button><button class="jelly on" style="padding:6px 12px">+</button></div></div></div></div>
+    <div class="card lock"><div class="lbl" style="color:#fff">Pantalla bloqueada</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b style="font:500 18px var(--f-s)">SOMA · calor 40°</b><span>22 min</span></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.35);margin-top:10px"><div style="width:27%;height:100%;border-radius:3px;background:#fff"></div></div></div>
+    <button class="jelly" style="width:100%;margin-top:14px;padding:14px">Descargar mis datos</button>
+  </section>
+
+  <nav class="tabs" aria-label="Secciones de la app">
+    <button class="on" data-go="s-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Inicio</button>
+    <button data-go="s-patch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7c3-1 13-1 16 0-1 7-5 11-8 11S5 14 4 7z"/></svg>Parche</button>
+    <button data-go="s-cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5c-3 0-4 4-2 5M16 5c3 0 4 4 2 5M8 6h8c1 4-1 9-4 12-3-3-5-8-4-12z"/></svg>Ciclo</button>
+    <button data-go="s-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Ajolote</button>
+    <button data-go="s-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Perfil</button>
+  </nav>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const SCREENS=[['s-home','Inicio y ciclo'],['s-patch','Control del parche'],['s-cycle','Ciclo en 3D'],['s-chat','Asistente ajolote'],['s-more','Perfil, reloj y widgets']];
+const nav=$('#nav');const sb=document.createElement('button');sb.textContent='Bienvenida';sb.onclick=()=>{$('#splash').style.display='flex';$('#splash').style.opacity=1;mark()};nav.appendChild(sb);
+SCREENS.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.go=id;nav.appendChild(b)});
+function go(id){$('#splash').style.display='none';$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));mark(id);buzz(8)}
+function mark(id){$$('#nav button').forEach(b=>b.setAttribute('aria-pressed',id?b.dataset.go===id:!b.dataset.go))}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+  const j=e.target.closest('.jelly');if(j){buzz(6);const grp=j.parentElement;if(grp.dataset.group){[...grp.children].forEach(c=>c.classList.toggle('on',c===j))}else if(grp.hasAttribute('data-multi'))j.classList.toggle('on');}
+  const t=e.target.closest('.toggle');if(t){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');buzz(10)}});
+$('#start').onclick=()=>{$('#splash').style.opacity=0;setTimeout(()=>go('s-home'),400)};
+$$('[data-group="theme"] .jelly').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.app=b.dataset.t;$('#dark').setAttribute('aria-pressed',b.dataset.t==='dark')}));
+$('#dark').addEventListener('click',()=>{setTimeout(()=>document.documentElement.dataset.app=$('#dark').getAttribute('aria-pressed')==='true'?'dark':'light')});
+mark();
+// dial de calor
+const dial=$('#dial');let temp=40;
+function setT(v){v=Math.round(Math.max(38,Math.min(42,v)));if(v!==temp){temp=v;buzz(12);const r=$('#rip');r.classList.remove('go');void r.offsetWidth;r.classList.add('go')}$('#temp').textContent=temp+'°';$('#tlabel').textContent=['calor suave','calor suave','calor medio','calor medio','calor alto'][temp-38];dial.style.setProperty('--a',(15+(temp-38)/4*58)+'%')}
+let drag=false;const ang=e=>{const r=dial.getBoundingClientRect();const a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;let d=(a+225+360)%360;return d};
+dial.addEventListener('pointerdown',e=>{drag=true;dial.setPointerCapture(e.pointerId)});dial.addEventListener('pointerup',()=>drag=false);
+dial.addEventListener('pointermove',e=>{if(!drag)return;const d=ang(e);if(d<=270)setT(38+d/270*4)});
+// TENS
+let tens=6;$('#tm').onclick=()=>{tens=Math.max(1,tens-1);$('#tens').textContent=tens};$('#tp').onclick=()=>{tens=Math.min(15,tens+1);$('#tens').textContent=tens};
+// onda de vibración
+let vib=0;$$('[data-group="vib"] .jelly').forEach(b=>b.addEventListener('click',()=>vib=+b.dataset.v));
+const wc=$('#wave'),wg=wc.getContext('2d');
+(function wave(t){wg.clearRect(0,0,600,92);const gr=wg.createLinearGradient(0,0,600,0);gr.addColorStop(0,'#ECB7B4');gr.addColorStop(1,'#C34966');wg.strokeStyle=gr;wg.lineWidth=5;wg.lineCap='round';wg.beginPath();
+ for(let x=0;x<=600;x+=4){const p=x/600*Math.PI*6-t/300;let y=vib===0?Math.sin(p)*28:vib===1?(Math.sin(p*2)>0?24:-24)*Math.abs(Math.sin(p)):((p%(Math.PI*2))<.6?Math.sin(p*10)*34:Math.sin(p*3)*4);x?wg.lineTo(x,46+y):wg.moveTo(x,46+y)}wg.stroke();requestAnimationFrame(wave)})(0);
+setInterval(()=>{const d=new Date();$('#clock').textContent='9:41'},60000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+// órgano que late en la pantalla Ciclo
+{const cv=document.getElementById('organ');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(2);R.toneMapping=THREE.ACESFilmicToneMapping;
+ const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(34,700/760,.1,100);cam.position.set(0,-.5,30);
+ S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+ const l1=new THREE.DirectionalLight(0xfff0ea,1.8);l1.position.set(6,10,12);S.add(l1);const l2=new THREE.DirectionalLight(0xff8fa8,2.4);l2.position.set(-10,4,-10);S.add(l2);
+ const m=new THREE.MeshPhysicalMaterial({color:0xcf6476,roughness:.38,clearcoat:.9,clearcoatRoughness:.25,sheen:.4,sheenColor:new THREE.Color(0xffc2cc)});
+ m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.4);gl_FragColor.rgb+=vec3(1.,.38,.45)*fr*.45;')};
+ const g=new THREE.Group();S.add(g);
+ const prof=new THREE.SplineCurve([[0.01,4.95],[1.25,4.8],[2.35,4.3],[3.15,3.05],[3.42,1.9],[3.3,.6],[2.8,-.8],[2.15,-1.95],[1.65,-2.9],[1.45,-3.8],[1.35,-4.7],[1.5,-6.2],[1.9,-7.5]].map(([r,y])=>new THREE.Vector2(r,y))).getPoints(70);
+ const ug=new THREE.LatheGeometry(prof,96);ug.scale(1,1,.72);g.add(new THREE.Mesh(ug,m));
+ [-1,1].forEach(s=>{const c=new THREE.CatmullRomCurve3([new THREE.Vector3(s*2.8,3.4,0),new THREE.Vector3(s*4.6,4.1,.3),new THREE.Vector3(s*6.4,3.8,.7),new THREE.Vector3(s*7.6,2.6,.5),new THREE.Vector3(s*7.5,1.2,.1)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,80,.45,16,false),m));
+  const o=new THREE.Mesh(new THREE.SphereGeometry(1,40,30),new THREE.MeshPhysicalMaterial({color:0xf0b4b0,roughness:.5,clearcoat:.6}));o.scale.set(1.55,1,.95);o.position.set(s*5.4,.9,-.9);g.add(o)});
+ const cl=new THREE.Clock();(function t(){const e=cl.getElapsedTime(),b=(e*1.13)%1,beat=Math.exp(-((b-.08)**2)/.0016)+.6*Math.exp(-((b-.28)**2)/.0016);g.scale.setScalar(1+beat*.02);g.rotation.y=Math.sin(e*.4)*.6;R.render(S,cam);requestAnimationFrame(t)})();}
+// ajolote 3D como avatar del asistente
+{const cv=document.getElementById('axo');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(2);
+ const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,.6,9);S.add(new THREE.HemisphereLight(0xffffff,0xf0c0c8,2.2));
+ const g=new THREE.Group(),bodyC=0xf8ecec,gillC=0xecb7b4,lineC=0xc4849a,out=new THREE.MeshBasicMaterial({color:lineC,side:THREE.BackSide});
+ const part=(geo,col,pos,rot=[0,0,0],scl=[1,1,1])=>{const m=new THREE.Mesh(geo,new THREE.MeshToonMaterial({color:col}));m.position.set(...pos);m.rotation.set(...rot);m.scale.set(...scl);const o=new THREE.Mesh(geo,out);o.scale.setScalar(1.07);m.add(o);g.add(m);return m};
+ part(new THREE.SphereGeometry(1,32,24),bodyC,[0,1.1,0],[0,0,0],[1.18,1,.95]);part(new THREE.CapsuleGeometry(.62,.9,8,16),bodyC,[0,-.25,0]);
+ const gills=[];[-1,1].forEach(s=>{for(let i=0;i<3;i++){const a=.55+i*.55;const m=part(new THREE.CapsuleGeometry(.17,.75,6,12),gillC,[s*(1.0+Math.sin(a)*.55),1.3+Math.cos(a)*.55-i*.12,-.05],[0,0,-s*a]);m.userData={s,a,i};gills.push(m)}});
+ [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),new THREE.MeshBasicMaterial({color:0x111111}));e.position.set(s*.42,1.17,.86);g.add(e);const h=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));h.position.set(s*.42+.05,1.24,.99);g.add(h)});
+ const sm=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,20,Math.PI),new THREE.MeshBasicMaterial({color:lineC}));sm.position.set(0,.95,.93);sm.rotation.z=Math.PI;g.add(sm);g.position.y=-.4;S.add(g);
+ const cl=new THREE.Clock();(function t(){const e=cl.getElapsedTime();g.rotation.y=Math.sin(e*.9)*.4;g.position.y=-.4+Math.sin(e*2)*.1;gills.forEach(m=>m.rotation.z=-m.userData.s*(m.userData.a+Math.sin(e*3+m.userData.i)*.18));R.render(S,cam);requestAnimationFrame(t)})();}
+window.__app={go:id=>{document.querySelector(`[data-go="${id}"]`)?.click()},start:()=>document.getElementById('start').click()};
+</script>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOMA · Prototipos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{--p1:#F4D2CD;--p7:#C34966;--ink:#4a2530;--mut:#8a5d68}
+*{box-sizing:border-box}
+body{margin:0;font-family:Jost,system-ui,sans-serif;color:var(--ink);background:#fbefed url(brand/marmol.jpg) center/cover fixed}
+main{max-width:1080px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left)) 60px}
+.logo{width:min(420px,80vw);aspect-ratio:1418/476;background:var(--p7);-webkit-mask:url(brand/logo-mask.png) left center/contain no-repeat;mask:url(brand/logo-mask.png) left center/contain no-repeat}
+h1{font:500 clamp(30px,4vw,46px)/1.1 "Playfair Display",serif;margin:18px 0 6px}
+p.lead{font-size:17px;color:var(--mut);max-width:60ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+a.c{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.86);border-radius:26px;padding:22px;box-shadow:0 14px 34px rgba(110,30,50,.12);transition:transform .2s}
+a.c:hover{transform:translateY(-3px)}a.c:focus-visible{outline:3px solid var(--p7);outline-offset:3px}
+a.c b{display:block;font:500 24px "Playfair Display",serif;margin:4px 0 6px}
+a.c span{font-size:15px;color:var(--mut);line-height:1.45}
+.k{font:600 12px Jost;letter-spacing:.18em;text-transform:uppercase;color:var(--p7)}
+h2{font:500 30px "Playfair Display",serif;margin:44px 0 14px}
+.box{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.box figure{margin:0;background:#fff;border-radius:22px;padding:12px;box-shadow:0 14px 34px rgba(110,30,50,.1)}
+.box img{width:100%;border-radius:14px;display:block}
+.box figcaption{font-size:14px;color:var(--mut);padding:10px 6px 2px}
+footer{margin-top:40px;font-size:13px;color:var(--mut)}
+</style></head><body><main>
+<div class="logo" role="img" aria-label="SOMA · Hecho para tu ciclo"></div>
+<h1>Prototipos para la presentación</h1>
+<p class="lead">Ábrelos en la computadora o en el celular. Funcionan mejor en Chrome o Safari actualizados. Los datos que aparecen son de ejemplo.</p>
+<div class="grid">
+ <a class="c" href="web.html"><div class="k">Página web</div><b>Web inmersiva</b><span>Baja para sumergirte: el parche se despieza, el ciclo late y se abre la caja.</span></a>
+ <a class="c" href="app.html"><div class="k">App</div><b>App navegable</b><span>Bienvenida, ciclo, control del parche, ciclo 3D, asistente ajolote y perfil.</span></a>
+ <a class="c" href="ciclo3d.html"><div class="k">Realidad aumentada</div><b>Ciclo en 3D</b><span>El aparato reproductor que late y recorre los 28 días, con vista por dentro.</span></a>
+ <a class="c" href="links.html"><div class="k">Redes</div><b>Link‑in‑bio</b><span>El destino de las redes, las tarjetas NFC y los códigos QR.</span></a>
+ <a class="c" href="campana.html"><div class="k">Campaña</div><b>Piezas en 3D</b><span>La bolsa de agua caliente reinventada, la torre de fundas y el espectacular.</span></a>
+ <a class="c" href="lab.html"><div class="k">Producto</div><b>Laboratorio del parche</b><span>Modelo 3D por capas, electrónica, negocio y building in public.</span></a>
+</div>
+<h2>Empaques</h2>
+<div class="box">
+ <figure><img src="brand/empaque.webp" alt="Caja de mármol rosa del parche SOMA con plano de corte"><figcaption>Caja del parche · 220 × 140 × 50 mm · tienda en línea</figcaption></figure>
+ <figure><img src="brand/kit-soma.webp" alt="Caja de mármol rosa del Kit SOMA predeterminado"><figcaption>Kit SOMA · predeterminado · mármol rosa con isotipo dorado</figcaption></figure>
+ <figure><img src="brand/kit-rose-gold.webp" alt="Caja tipo cajón Rose Gold del kit personalizado"><figcaption>Kit Rose Gold · personalizado · caja tipo cajón</figcaption></figure>
+</div>
+<footer>SOMA · Hecho para tu ciclo · Selección Enactus 2026–2027</footer>
+</main></body></html>
