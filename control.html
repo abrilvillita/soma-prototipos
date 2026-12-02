@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a0f1c">
+<title>Control SOMA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* Control remoto de la presentación: se conecta por PeerJS a presentar.html y muestra el guion de cada escena */
+:root{--p1:#F4D2CD;--p2:#ECB7B4;--p7:#C34966;--bg:#2a0f1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:Jost,system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;font:600 12px Jost;letter-spacing:.16em;text-transform:uppercase;color:var(--p2)}
+#dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#888;margin-right:6px;vertical-align:1px}
+#dot.ok{background:#4fd18b}
+.now{margin-top:14px}
+#who{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--p7);font:700 14px Jost;letter-spacing:.08em;text-transform:uppercase}
+#title{font:400 34px/1.05 Gloock,serif;margin:10px 0 4px}
+#count{font:500 14px Jost;color:var(--p2)}
+#note{flex:1;overflow:auto;margin:14px 0;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.07);font:400 19px/1.5 Jost;color:#fde9ea}
+#next{font:500 14px Jost;color:var(--p2);margin-bottom:10px}
+.btns{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+button{border:0;border-radius:22px;font:700 20px Jost;padding:24px 0;color:#fff;background:rgba(255,255,255,.12);touch-action:manipulation}
+button.big{background:linear-gradient(135deg,#E49C9D,#C34966)}
+button:active{transform:scale(.97)}
+#list{display:none;position:fixed;inset:0;background:var(--bg);padding:20px 16px;overflow:auto;z-index:5}
+#list.open{display:block}
+#list div{padding:14px 12px;border-bottom:1px solid rgba(255,255,255,.1);font:500 17px Jost;display:flex;justify-content:space-between}
+#list div.on{color:var(--p2)}
+#list small{color:var(--p2)}
+#msg{font:500 15px Jost;color:var(--p2);text-align:center;margin-top:30%}
+</style></head><body>
+<header><span><i id="dot"></i><span id="conn">Conectando…</span></span><span id="openList">Escenas ☰</span></header>
+<div class="now"><span id="who">—</span><div id="title">SOMA en vivo</div><div id="count"></div></div>
+<div id="note"><div id="msg">Abre <b>presentar.html</b> en la computadora y escanea su QR.</div></div>
+<div id="next"></div>
+<div class="btns"><button id="prev" aria-label="Anterior">←</button><button id="nextb" class="big" aria-label="Siguiente">Siguiente →</button></div>
+<div id="list"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const sala=new URLSearchParams(location.search).get('sala');const $=id=>document.getElementById(id);let conn,state=null;
+function buzz(){try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+function cmd(m){buzz();if(conn&&conn.open)conn.send(m)}
+$('nextb').onclick=()=>cmd({t:'next'});$('prev').onclick=()=>cmd({t:'prev'});
+$('openList').onclick=()=>$('list').classList.toggle('open');
+function render(s){state=s;$('who').textContent='Presenta '+s.who;$('title').textContent=s.title;$('count').textContent=(s.i+1)+' de '+s.n;$('note').textContent=s.note;$('next').textContent='Sigue: '+s.next;
+ $('list').innerHTML='<div style="border:0;font:600 13px Jost;letter-spacing:.14em;text-transform:uppercase;color:#ECB7B4">Toca una escena para saltar</div>'+s.list.map((x,i)=>`<div data-i="${i}" class="${i===s.i?'on':''}"><span>${i+1}. ${x[0]}</span><small>${x[1]}</small></div>`).join('');
+ $('list').querySelectorAll('[data-i]').forEach(d=>d.onclick=()=>{cmd({t:'go',i:+d.dataset.i});$('list').classList.remove('open')})}
+function connect(){if(!sala){$('conn').textContent='Falta la sala: escanea el QR';return}
+ const peer=new Peer();
+ peer.on('open',()=>{conn=peer.connect('soma-'+sala,{reliable:true});
+  conn.on('open',()=>{$('dot').classList.add('ok');$('conn').textContent='Conectado · sala '+sala});
+  conn.on('data',d=>{if(d.t==='state')render(d)});
+  conn.on('close',()=>{$('dot').classList.remove('ok');$('conn').textContent='Reconectando…';setTimeout(connect,1500)})});
+ peer.on('error',e=>{$('conn').textContent='Error: '+e.type+' · reintentando';setTimeout(()=>{try{peer.destroy()}catch(_){};connect()},2500)})}
+connect();
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')cmd({t:'next'});if(e.key==='ArrowLeft')cmd({t:'prev'})});
+</script>
+</body></html>

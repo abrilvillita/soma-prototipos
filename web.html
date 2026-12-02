@@ -47,6 +47,18 @@ button.join{border:0;border-radius:999px;padding:16px 24px;background:var(--p7);
 .dots{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
 .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .3s}.dots i.on{background:#fff;height:22px;border-radius:5px}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.masc{animation:none}}
+@media (max-width:760px){
+ html,body{overflow-x:hidden}
+ .scene{height:100svh;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+ .card{max-width:none;width:100%;padding:20px 20px 22px;border-radius:24px;background:rgba(120,30,55,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .card.center{align-self:center}
+ .right{margin-left:0}
+ .mid{font-size:27px}.body{font-size:15.5px}
+ .stat{gap:12px 18px}.stat div{font-size:40px}.stat small{font-size:12px}
+ .phone{width:190px;margin:14px auto 0}
+ .dots{display:none}
+ .masc{width:110px}
+}
 </style>
 
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -163,7 +175,7 @@ const KEY=[ // progreso: posición de cámara, objetivo, profundidad de niebla
 function camAt(p){let i=0;while(i<KEY.length-2&&p>KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],k=ease(seg(p,a[0],b[0]));
  return{pos:new THREE.Vector3(...a[1]).lerp(new THREE.Vector3(...b[1]),k),tgt:new THREE.Vector3(...a[2]).lerp(new THREE.Vector3(...b[2]),k),fog:lerp(a[3],b[3],k)}}
 patch.position.set(0,-28,0);patch.scale.setScalar(.75);organ.position.set(-7,-46,-2);box.position.set(-8,-80,0);
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<700?58:40;cam.updateProjectionMatrix()}
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<700?62:40;if(innerWidth<760)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.22,innerWidth,innerHeight);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();onScroll();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock=new THREE.Clock();

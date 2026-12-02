@@ -24,6 +24,14 @@ body{margin:0;background:#f6eeeb;font-family:var(--f-u);color:var(--ink);overflo
 .sw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:6px;pointer-events:auto;z-index:3}
 .sw button{font:600 12px var(--f-u);border:1px solid rgba(74,37,48,.2);background:rgba(255,255,255,.85);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}
 .sw button[aria-pressed="true"]{background:var(--p7);color:#fff;border-color:var(--p7)}
+@media (max-width:760px){
+ .iso{width:44px;height:44px}.tag{display:none}.cap{display:none}
+ .t1{left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);font-size:30px;max-width:none}
+ .bb .t1{top:13%;font-size:38px;max-width:10ch}
+ .bb .lg{width:160px;right:22px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
+ .bb .qr{width:92px;height:92px;padding:9px;border-radius:16px;left:22px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
+ .sw{gap:4px;width:calc(100% - 28px);justify-content:center}.sw button{padding:8px 10px;font-size:11px;white-space:nowrap}
+}
 </style>
 <canvas id="c" aria-label="Pieza de campaña de SOMA en 3D"></canvas>
 <div class="ov" id="ov"></div>
@@ -93,7 +101,7 @@ const SCENES={
  }};
 function load(name){S.remove(world);world=new THREE.Group();S.add(world);SCENES[name]();document.querySelectorAll('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===name))}
 document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>load(b.dataset.s));
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(innerWidth<760){cam.zoom=Math.max(.5,innerWidth/innerHeight*1.15);cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.08,innerWidth,innerHeight)}else{cam.zoom=1;cam.clearViewOffset()}cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 load(new URLSearchParams(location.search).get('s')||'bolsa');
 const clock=new THREE.Clock();(function tick(){anim(clock.getElapsedTime());R.render(S,cam);requestAnimationFrame(tick)})();
 window.__c={load,hideUI:()=>document.getElementById('sw').style.display='none'};

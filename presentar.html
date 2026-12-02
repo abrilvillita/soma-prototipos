@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOMA en vivo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Jost:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+/* Presentación SOMA: escenario 1920x1080 escalado a la pantalla; cada escena se anima al entrar.
+   Se controla con teclado, clic o desde el celular (control.html por QR, vía PeerJS). */
+:root{--p0:#fdf4f2;--p1:#F4D2CD;--p2:#ECB7B4;--p3:#E49C9D;--p4:#DB8A8A;--p5:#D3707C;--p6:#CB5C70;--p7:#C34966;--ink:#4a2530;--mut:#8a5d68;
+ --disp:"Gloock",Georgia,serif;--ser:"Playfair Display",Georgia,serif;--ui:"Jost",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#2a0f1c;overflow:hidden;font-family:var(--ui);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--p1)}
+.sl{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s,transform 1.2s cubic-bezier(.2,.7,.2,1);transform:scale(1.04);padding:90px 120px}
+.sl.on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s,transform 1.2s cubic-bezier(.2,.7,.2,1);transform:none}
+.sl.prev{transform:scale(.97)}
+.water{background:linear-gradient(180deg,rgba(195,73,102,.08),rgba(120,20,50,.12)),url(brand/agua-limpia.jpg) center/115% auto;animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{background-position:60% 40%}}
+.water .logo{background:#fff;filter:drop-shadow(0 10px 40px rgba(120,20,50,.35))}
+.marble{background:url(brand/marmol.jpg) center/cover}
+.deep{background:radial-gradient(120% 90% at 70% 30%,#7a2240 0%,#3a0f22 60%,#22070f 100%);color:#fff}
+.eyebrow{font:600 22px var(--ui);letter-spacing:.24em;text-transform:uppercase;color:var(--p7)}
+.deep .eyebrow{color:var(--p2)}
+h1{font:400 128px/.95 var(--disp);margin:.1em 0;color:var(--ink)}
+h2{font:500 84px/1.02 var(--ser);margin:.15em 0 .3em;color:var(--ink);text-wrap:balance}
+.deep h2,.deep h1{color:#fff}
+h2 i{color:var(--p7)}.deep h2 i{color:var(--p2)}
+p.lead{font:400 32px/1.45 var(--ui);color:var(--mut);max-width:30ch;margin:0}
+.deep p.lead{color:#f4d2cd}
+.who{position:absolute;right:56px;bottom:40px;font:600 18px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(74,37,48,.45)}
+.deep .who{color:rgba(255,255,255,.4)}
+.foot{position:absolute;left:56px;bottom:40px;width:60px;height:60px;background:var(--p7);-webkit-mask:url(brand/isotipo-mask.png) center/contain no-repeat;mask:url(brand/isotipo-mask.png) center/contain no-repeat;opacity:.8}
+.deep .foot{background:#fff}
+/* entradas escalonadas */
+.in{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.sl.on .in{opacity:1;transform:none}
+.sl.on .d1{transition-delay:.15s}.sl.on .d2{transition-delay:.35s}.sl.on .d3{transition-delay:.55s}.sl.on .d4{transition-delay:.75s}.sl.on .d5{transition-delay:.95s}.sl.on .d6{transition-delay:1.15s}
+.card{background:rgba(255,255,255,.82);border-radius:36px;box-shadow:0 30px 70px rgba(110,30,50,.16);padding:36px 40px}
+.deep .card{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.14);color:#fff}
+.logo{aspect-ratio:1418/476;background:linear-gradient(180deg,#C34966 0%,#D3707C 50%,#F0C1BC 100%);-webkit-mask:url(brand/logo-mask.png) center/contain no-repeat;mask:url(brand/logo-mask.png) center/contain no-repeat;filter:drop-shadow(0 14px 40px rgba(120,20,50,.3))}
+.masc{filter:drop-shadow(0 24px 40px rgba(120,20,50,.25));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-18px) rotate(-3deg)}}
+.bub{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),rgba(255,255,255,.08) 60%);animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-1300px)}}
+/* números grandes */
+.num{font:400 150px/1 var(--disp);color:var(--p7)}
+.deep .num{color:#fff}
+.bar{height:26px;border-radius:99px;background:rgba(195,73,102,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#E49C9D,#C34966);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.phone{width:380px;height:800px;border-radius:58px;background:#2b1a20;padding:12px;box-shadow:0 40px 90px rgba(60,10,25,.4)}
+.phone iframe,.phone .scr{width:100%;height:100%;border:0;border-radius:46px;background:#fdf4f2;display:block;overflow:hidden}
+.laptop{width:1100px}
+.laptop .lid{background:#2b1a20;border-radius:26px 26px 0 0;padding:18px 18px 0}
+.laptop iframe{width:100%;height:600px;border:0;border-radius:10px 10px 0 0;display:block;background:#f4d2cd}
+.laptop .base{height:26px;background:linear-gradient(#d9c3c6,#b99ea4);border-radius:0 0 30px 30px;margin:0 -40px}
+pre.code{margin:0;font:500 19px/1.55 "Consolas","Menlo",monospace;color:#f7d9dd;white-space:pre-wrap;height:640px;overflow:hidden}
+pre.code .k{color:#ff9fbf}pre.code .s{color:#ffd59a}pre.code .c{color:#a98390}
+/* control/QR */
+#qrbox{position:fixed;right:18px;bottom:18px;z-index:20;background:#fff;border-radius:18px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;font:600 12px var(--ui);color:var(--ink);transition:opacity .4s}
+#qrbox svg{display:block;width:150px;height:150px}
+#qrbox.hide{opacity:0;pointer-events:none}
+#status{position:fixed;left:18px;bottom:16px;z-index:20;font:600 12px var(--ui);letter-spacing:.1em;color:rgba(255,255,255,.55);text-transform:uppercase}
+#prog{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,#E49C9D,#C34966);z-index:20;transition:width .6s}
+#hint{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(42,15,28,.86);color:#fff;text-align:center;font:500 22px/1.5 var(--ui);cursor:pointer}
+#hint b{display:block;font:400 64px var(--disp);margin-bottom:16px}
+#hint .qrbig svg{width:300px;height:300px;background:#fff;border-radius:24px;padding:16px;margin:22px auto 6px;display:block}
+.chip{display:inline-block;padding:12px 22px;border-radius:99px;background:#fff;color:var(--p7);font:600 22px var(--ui);margin:6px 8px 0 0;box-shadow:0 8px 20px rgba(110,30,50,.1)}
+.deep .chip{background:rgba(255,255,255,.12);color:#fff}
+.layer{position:absolute;left:0;width:100%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1s}
+.lbl{position:absolute;font:500 23px var(--ui);color:#fff;white-space:nowrap;transition:opacity .8s}
+.lbl b{color:var(--p2);font-weight:600}
+.lbl:before{content:"";position:absolute;right:calc(100% + 14px);top:50%;width:90px;border-top:2px dashed rgba(255,255,255,.4)}
+.heart{position:absolute;font-size:34px;animation:fly 3.2s ease-out infinite;opacity:0}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(-40px,-420px) scale(1.2)}}
+.cmt{background:rgba(0,0,0,.35);color:#fff;border-radius:16px;padding:8px 14px;font:500 17px var(--ui);margin-top:8px;width:max-content;max-width:300px;animation:cmt 9s linear infinite;opacity:0}
+@keyframes cmt{0%{opacity:0;transform:translateY(20px)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0}}
+.tap{position:absolute;border:4px solid #fff;border-radius:50%;animation:tap 1.8s ease-out infinite}
+@keyframes tap{from{width:40px;height:40px;opacity:1;margin:-20px}to{width:260px;height:260px;opacity:0;margin:-130px}}
+svg .route{fill:none;stroke:rgba(255,255,255,.28);stroke-width:4;stroke-dasharray:10 12}
+svg .node{fill:#fff}
+svg text{font-family:Jost,sans-serif}
+</style></head><body>
+<div id="stage">
+
+<!-- 1 Portada -->
+<section class="sl water" data-who="Abril" data-title="Portada">
+  <div id="bubs"></div>
+  <img class="masc in d3" src="brand/mascota-frente.png" alt="" style="position:absolute;right:170px;top:180px;width:330px">
+  <div style="position:absolute;left:140px;top:250px;width:1050px">
+    <div class="logo in d1" style="width:1000px"></div>
+    <div class="in d2" style="font:500 64px var(--ser);color:#fff;margin-top:24px;text-shadow:0 6px 30px rgba(120,20,50,.35)">Escucha tu cuerpo.</div>
+    <div class="in d4" style="margin-top:40px"><span class="chip">Parche inteligente</span><span class="chip">App con IA</span><span class="chip">Hecho en La Laguna</span></div>
+  </div>
+  <div class="who">Abril · Selección Enactus · 3 de diciembre</div>
+</section>
+
+<!-- 2 Problema -->
+<section class="sl deep" data-who="Yaraleth" data-title="El problema">
+  <div class="eyebrow in d1">El problema que nadie ve</div>
+  <h2 class="in d2" style="max-width:1300px">Algo tan cotidiano <i>no debería pausar tu vida</i></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px">
+    <div class="card in d3"><div class="num" data-count="34">0%</div><p class="lead" style="font-size:28px">dejó de hacer sus actividades por el dolor menstrual</p></div>
+    <div class="card in d4"><div class="num" data-count="31">0%</div><p class="lead" style="font-size:28px">de las niñas menores de 15 faltó a la escuela por su periodo</p></div>
+    <div class="card in d5"><div class="num" data-count="66">0%</div><p class="lead" style="font-size:28px">recibió poca o ninguna información en su primera menstruación</p></div>
+  </div>
+  <p class="in d6" style="font:500 22px var(--ui);color:rgba(255,255,255,.55);margin-top:34px">Fuente: Segunda Encuesta Nacional de Gestión Menstrual · UNICEF México, Essity y Menstruación Digna (2026)</p>
+  <div class="foot"></div><div class="who">Presenta Yaraleth</div>
+</section>
+
+<!-- 3 Encuesta -->
+<section class="sl" style="background:var(--p0)" data-who="Yaraleth" data-title="Lo validamos">
+  <div style="display:grid;grid-template-columns:640px 1fr;gap:90px;height:100%">
+    <div>
+      <div class="eyebrow in d1">Encuesta SOMA · noviembre 2026</div>
+      <h2 class="in d2">Le preguntamos a <i>90 personas</i></h2>
+      <p class="lead in d3">54% tiene de 18 a 24 años y 27% de 12 a 17. Esto nos dijeron:</p>
+      <img class="in d4" src="brand/mascota-perfil.png" alt="" style="width:230px;margin-top:50px">
+    </div>
+    <div class="card in d3" style="align-self:center;padding:50px 56px" id="surv"></div>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Yaraleth</div>
+</section>
+
+<!-- 4 Solución -->
+<section class="sl marble" data-who="Paulina" data-title="La solución">
+  <div style="display:grid;grid-template-columns:1fr 820px;gap:60px;align-items:center;height:100%">
+    <div>
+      <div class="eyebrow in d1">La solución</div>
+      <h2 class="in d2">Un parche en V que <i>se queda contigo</i></h2>
+      <p class="lead in d3" style="color:var(--ink)">Se pega en el vientre bajo, mide 4 mm y no se nota bajo la ropa.</p>
+      <div class="in d4" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px;max-width:900px">
+        <div class="card"><div style="font:400 46px var(--disp);color:var(--p7)">Esencial · $789</div><div style="font:500 24px var(--ui);margin-top:8px">Calor 38–42 °C + vibración</div></div>
+        <div class="card"><div style="font:400 46px var(--disp);color:var(--p7)">Pro · $1,099</div><div style="font:500 24px var(--ui);margin-top:8px">Calor + vibración + TENS</div></div>
+      </div>
+    </div>
+    <img class="in d3" src="pres/render-en-cuerpo.png" alt="Parche SOMA en el vientre" style="width:820px;border-radius:40px;box-shadow:0 40px 80px rgba(110,30,50,.25)">
+  </div>
+  <div class="foot"></div><div class="who">Presenta Paulina</div>
+</section>
+
+<!-- 5 Por dentro -->
+<section class="sl deep" data-who="Paulina" data-title="Por dentro">
+  <div class="eyebrow in d1">Por dentro</div>
+  <h2 class="in d2" style="font-size:70px">Capas que se separan <i>para lavarse</i></h2>
+  <div id="stack" style="position:absolute;left:220px;top:300px;width:620px;height:700px"></div>
+  <div class="card in d5" style="position:absolute;right:120px;top:110px;width:560px">
+    <div style="font:600 22px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--p2)">Seguridad</div>
+    <div style="font:500 26px/1.45 var(--ui);margin-top:10px">Doble sensor de temperatura, corte por hardware a 45 °C, fusible térmico de 72 °C y apagado automático.</div>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Paulina</div>
+</section>
+
+<!-- 6 Cómo funciona -->
+<section class="sl water" data-who="Paulina" data-title="Cómo funciona">
+  <div class="eyebrow in d1" style="color:#fff">Cómo funciona</div>
+  <h2 class="in d2" style="color:#fff;text-shadow:0 6px 30px rgba(120,20,50,.3)">Acercas, eliges y <i style="color:#fff">te olvidas</i></h2>
+  <div style="display:flex;gap:70px;align-items:center;margin-top:20px">
+    <div class="in d3" style="position:relative;width:520px;height:600px">
+      <img src="pres/p3a.png" alt="" style="position:absolute;left:0;top:150px;width:460px;border-radius:30px">
+      <div class="tap" style="left:230px;top:300px"></div>
+      <div class="phone" style="position:absolute;left:270px;top:0;width:250px;height:520px;transform:rotate(8deg);border-radius:40px;padding:9px"><div class="scr" style="border-radius:32px;background:url(pres/p3c.png) 63% 30%/auto 118%"></div></div>
+    </div>
+    <div style="display:grid;gap:22px;width:860px">
+      <div class="card in d3" style="display:flex;gap:24px;align-items:center"><b style="font:400 64px var(--disp);color:var(--p7)">1</b><span style="font:500 30px var(--ui)">Pégalo debajo del ombligo.</span></div>
+      <div class="card in d4" style="display:flex;gap:24px;align-items:center"><b style="font:400 64px var(--disp);color:var(--p7)">2</b><span style="font:500 30px var(--ui)">Acerca tu celular: se empareja por NFC.</span></div>
+      <div class="card in d5" style="display:flex;gap:24px;align-items:center"><b style="font:400 64px var(--disp);color:var(--p7)">3</b><span style="font:500 30px var(--ui)">Elige calor y vibración, o deja que la app se adelante al dolor.</span></div>
+      <div class="card in d6" style="display:flex;gap:24px;align-items:center"><b style="font:400 64px var(--disp);color:var(--p7)">4</b><span style="font:500 30px var(--ui)">Quita el núcleo con imanes, carga y lava la funda.</span></div>
+    </div>
+  </div>
+  <div class="who" style="color:rgba(255,255,255,.6)">Presenta Paulina</div>
+</section>
+
+<!-- 7 App + IA (en vivo) -->
+<section class="sl" style="background:var(--p0)" data-who="Abril" data-title="La app con IA">
+  <div style="display:grid;grid-template-columns:1fr 420px 420px;gap:70px;align-items:center;height:100%">
+    <div>
+      <div class="eyebrow in d1">La app · prototipo en vivo</div>
+      <h2 class="in d2">Entiende tu ciclo y <i>te responde</i></h2>
+      <div class="in d3" style="display:grid;gap:14px;margin-top:20px">
+        <div class="chip">Predice tu periodo</div><div class="chip">Programa el calor preventivo</div><div class="chip">Asistente con fuentes científicas</div><div class="chip">Reporte para tu médica</div><div class="chip">Tus datos no se venden</div>
+      </div>
+    </div>
+    <div class="phone in d3"><iframe data-src="app.html" title="App de SOMA"></iframe></div>
+    <div class="in d4" style="text-align:center">
+      <div style="width:330px;height:390px;margin:0 auto;border-radius:96px;background:#2b1a20;padding:22px;box-shadow:0 30px 70px rgba(60,10,25,.35)">
+        <div style="width:100%;height:100%;border-radius:76px;background:radial-gradient(circle at 50% 35%,#4a1426,#1c0710);display:grid;place-items:center;color:#fff;text-align:center">
+          <div><div style="font:600 18px var(--ui);letter-spacing:.2em;color:var(--p2)">DÍA 23</div>
+          <div style="width:170px;height:170px;margin:12px auto;border-radius:50%;background:conic-gradient(#C34966 0 82%,rgba(255,255,255,.15) 82%);display:grid;place-items:center"><div style="width:136px;height:136px;border-radius:50%;background:#1c0710;display:grid;place-items:center;font:400 54px var(--disp)">40°</div></div>
+          <div style="font:500 20px var(--ui)">Fase lútea · calor</div></div></div></div>
+      <div style="font:600 20px var(--ui);color:var(--mut);margin-top:18px;letter-spacing:.1em;text-transform:uppercase">Reloj · fase 2</div>
+    </div>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Abril</div>
+</section>
+
+<!-- 8 Ciclo 3D (en vivo) -->
+<section class="sl" style="background:#1c0710;padding:0" data-who="Abril" data-title="Tu ciclo en 3D">
+  <iframe data-src="ciclo3d.html" title="Ciclo en 3D" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+  <div class="who" style="color:rgba(255,255,255,.4)">Presenta Abril</div>
+</section>
+
+<!-- 9 Web con historia + código -->
+<section class="sl deep" data-who="Abril" data-title="La web con historia">
+  <div style="display:grid;grid-template-columns:560px 1fr;gap:60px;height:100%;align-items:center">
+    <div>
+      <div class="eyebrow in d1">La página web</div>
+      <h2 class="in d2" style="font-size:70px">Bajas y <i>la historia se cuenta sola</i></h2>
+      <pre class="code in d3" id="code"></pre>
+    </div>
+    <div class="laptop in d2"><div class="lid"><iframe data-src="web.html" id="webf" title="Web inmersiva de SOMA"></iframe></div><div class="base"></div></div>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Abril</div>
+</section>
+
+<!-- 10 Clientas y mercado -->
+<section class="sl" style="background:var(--p0)" data-who="Belinda" data-title="Nuestras clientas">
+  <div style="display:grid;grid-template-columns:1fr 900px;gap:80px;height:100%;align-items:center">
+    <div>
+      <div class="eyebrow in d1">A quién se lo vendemos</div>
+      <h2 class="in d2">Estudiantes de <i>18 a 24 años</i> en La Laguna</h2>
+      <p class="lead in d3">Después, adolescentes de 12 a 17 (compra su mamá o papá) y escuelas con el Kit Primer Ciclo.</p>
+    </div>
+    <div class="in d3" style="display:grid;gap:18px">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 30px var(--ui)">Mujeres de 10 a 49 años en la ZML</span><b class="num" style="font-size:84px" data-count="463" data-suf=" mil">0</b></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin:0 50px"><span style="font:500 30px var(--ui)">Con molestias frecuentes</span><b class="num" style="font-size:84px" data-count="231" data-suf=" mil">0</b></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin:0 110px;background:var(--p7);color:#fff"><span style="font:500 30px var(--ui)">Meta del año 1</span><b class="num" style="font-size:84px;color:#fff" data-count="1400" data-suf="">0</b></div>
+    </div>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Belinda</div>
+</section>
+
+<!-- 11 Redes, lives y NFC -->
+<section class="sl water" data-who="Belinda" data-title="Redes, lives y NFC">
+  <div class="eyebrow in d1" style="color:#fff">Mercadotecnia</div>
+  <h2 class="in d2" style="color:#fff;max-width:1100px">Construimos <i style="color:#fff">en público</i></h2>
+  <div style="display:flex;gap:60px;align-items:flex-start;margin-top:10px">
+    <div class="phone in d3" style="width:330px;height:680px;position:relative">
+      <div class="scr" style="position:relative;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45)),url(pres/render-esencial-capas.png) 40% 30%/auto 120%">
+        <div style="position:absolute;left:18px;top:22px;background:#ff2f6d;color:#fff;font:700 15px var(--ui);padding:5px 12px;border-radius:8px">EN VIVO</div>
+        <div style="position:absolute;left:110px;top:24px;color:#fff;font:600 16px var(--ui)">SOMA Lab · 1.2 mil</div>
+        <div style="position:absolute;left:16px;bottom:30px">
+          <div class="cmt" style="animation-delay:0s">¿se puede usar en el gym? 😍</div>
+          <div class="cmt" style="animation-delay:1.5s">yo quiero la funda rosa</div>
+          <div class="cmt" style="animation-delay:3s">¿cuándo sale la preventa?</div>
+          <div class="cmt" style="animation-delay:4.5s">voto por vibración «ola» 🌊</div>
+        </div>
+        <span class="heart" style="right:30px;bottom:60px">💗</span><span class="heart" style="right:50px;bottom:60px;animation-delay:.8s">💗</span><span class="heart" style="right:24px;bottom:60px;animation-delay:1.6s">🩷</span><span class="heart" style="right:44px;bottom:60px;animation-delay:2.4s">💗</span>
+      </div>
+    </div>
+    <div style="display:grid;gap:22px;width:1100px">
+      <img class="in d4" src="pres/fig-nfc.png" alt="Tarjeta NFC que abre redes y la app" style="width:1100px;border-radius:30px;box-shadow:0 30px 70px rgba(110,30,50,.25)">
+      <div class="in d5" style="display:flex;gap:18px">
+        <div class="card" style="flex:1"><b style="font:400 50px var(--disp);color:var(--p7)">Lives</b><div style="font:500 22px var(--ui)">cada jueves: armamos el prototipo con la comunidad</div></div>
+        <div class="card" style="flex:1"><b style="font:400 50px var(--disp);color:var(--p7)">Creadoras</b><div style="font:500 22px var(--ui)">comisión por código, sin publicidad pagada al inicio</div></div>
+        <div class="card" style="flex:1"><b style="font:400 50px var(--disp);color:var(--p7)">NFC + QR</b><div style="font:500 22px var(--ui)">acercas el celular y se abren redes y app</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="who" style="color:rgba(255,255,255,.6)">Presenta Belinda</div>
+</section>
+
+<!-- 12 Campaña y empaques -->
+<section class="sl" style="background:#f6eeeb" data-who="Belinda" data-title="Campaña y empaques">
+  <div class="eyebrow in d1">Campaña y empaques</div>
+  <h2 class="in d2" style="font-size:70px">Una marca que <i>se siente</i></h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:26px;margin-top:10px;height:640px">
+    <figure class="in d3" style="margin:0"><img src="pres/camp-agua.png" alt="Espectacular" style="width:100%;height:560px;object-fit:cover;border-radius:30px"><figcaption style="font:500 22px var(--ui);margin-top:12px">Espectacular «Tu cuerpo no se pausa»</figcaption></figure>
+    <figure class="in d4" style="margin:0"><img src="pres/camp-bolsa.png" alt="Bolsa de calma" style="width:100%;height:560px;object-fit:cover;border-radius:30px"><figcaption style="font:500 22px var(--ui);margin-top:12px">La bolsa de agua caliente, reinventada</figcaption></figure>
+    <figure class="in d5" style="margin:0"><img src="brand/kit-soma.webp" alt="Kit SOMA" style="width:100%;height:560px;object-fit:cover;border-radius:30px;background:#fff"><figcaption style="font:500 22px var(--ui);margin-top:12px">Kit SOMA · mármol rosa · $1,149</figcaption></figure>
+    <figure class="in d6" style="margin:0"><img src="brand/kit-rose-gold.webp" alt="Kit Rose Gold" style="width:100%;height:560px;object-fit:cover;border-radius:30px;background:#fff"><figcaption style="font:500 22px var(--ui);margin-top:12px">Kit Rose Gold · personalizado</figcaption></figure>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Belinda</div>
+</section>
+
+<!-- 13 Proveedores y distribución -->
+<section class="sl deep" data-who="Belinda" data-title="Proveedores y distribución">
+  <div class="eyebrow in d1">De los proveedores a tus manos</div>
+  <h2 class="in d2" style="font-size:66px">Ensamblado en <i>Torreón</i></h2>
+  <svg class="in d3" viewBox="0 0 1680 700" style="position:absolute;left:120px;top:300px;width:1680px;height:700px">
+    <path class="route" id="r1" d="M140,120 C500,60 600,300 820,340"/>
+    <path class="route" id="r2" d="M140,340 C460,340 600,340 820,340"/>
+    <path class="route" id="r3" d="M140,560 C500,620 600,380 820,340"/>
+    <path class="route" id="r4" d="M820,340 C1000,320 1100,90 1250,80"/>
+    <path class="route" id="r5" d="M820,340 C1000,330 1100,250 1250,250"/>
+    <path class="route" id="r6" d="M820,340 C1000,350 1100,430 1250,430"/>
+    <path class="route" id="r7" d="M820,340 C1000,360 1100,610 1250,610"/>
+    <g id="dots"></g>
+    <g font-size="25" fill="#fff">
+      <circle class="node" cx="140" cy="120" r="14"/><text x="0" y="80">Componentes electrónicos</text><text x="0" y="168" fill="#f4d2cd" font-size="20">LCSC y JLCPCB · Shenzhen</text>
+      <circle class="node" cx="140" cy="340" r="14"/><text x="0" y="300">Silicona y resina</text><text x="0" y="388" fill="#f4d2cd" font-size="20">distribuidores locales</text>
+      <circle class="node" cx="140" cy="560" r="14"/><text x="0" y="520">Fundas tejidas</text><text x="0" y="608" fill="#f4d2cd" font-size="20">talleres textiles de La Laguna</text>
+      <circle cx="820" cy="340" r="46" fill="#C34966"/><text x="740" y="430" font-size="30" font-weight="600">Taller SOMA</text><text x="742" y="465" fill="#f4d2cd" font-size="20">ensamble y prueba al 100%</text>
+      <circle class="node" cx="1250" cy="80" r="14"/><text x="1280" y="88">Tienda en línea</text>
+      <circle class="node" cx="1250" cy="250" r="14"/><text x="1280" y="258">Mercado Libre</text>
+      <circle class="node" cx="1250" cy="430" r="14"/><text x="1280" y="438">Farmacias de La Laguna</text>
+      <circle class="node" cx="1250" cy="610" r="14"/><text x="1280" y="618">Escuelas · Kit Primer Ciclo</text>
+    </g>
+  </svg>
+  <div class="foot"></div><div class="who">Presenta Belinda</div>
+</section>
+
+<!-- 14 Finanzas -->
+<section class="sl" style="background:var(--p0)" data-who="Abril" data-title="Modelo de negocio">
+  <div class="eyebrow in d1">Modelo de negocio y finanzas</div>
+  <h2 class="in d2" style="font-size:70px">Números que <i>se sostienen</i></h2>
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:70px;margin-top:10px">
+    <div class="in d3" style="position:relative;width:500px;height:500px">
+      <div id="donut" style="width:500px;height:500px;border-radius:50%;background:conic-gradient(#ecd5d6 0 100%);transition:background 1s"></div>
+      <div style="position:absolute;inset:95px;border-radius:50%;background:var(--p0);display:grid;place-items:center;text-align:center"><div><div style="font:500 24px var(--ui);color:var(--mut)">SOMA Esencial</div><div style="font:400 110px/1 var(--disp);color:var(--p7)">$789</div><div style="font:500 22px var(--ui);color:var(--mut)">con IVA · $699 el año 2</div></div></div>
+    </div>
+    <div>
+      <div class="in d4" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+        <div class="card"><div style="font:600 18px var(--ui);letter-spacing:.12em;color:var(--p7)">EQUILIBRIO</div><div class="num" style="font-size:80px" data-count="88" data-suf="">0</div><div style="font:500 20px var(--ui)">parches al mes</div></div>
+        <div class="card"><div style="font:600 18px var(--ui);letter-spacing:.12em;color:var(--p7)">INVERSIÓN</div><div class="num" style="font-size:80px" data-count="288" data-pre="$" data-suf="k">0</div><div style="font:500 20px var(--ui)">preventa, premios, socias</div></div>
+        <div class="card"><div style="font:600 18px var(--ui);letter-spacing:.12em;color:var(--p7)">MARGEN AÑO 3</div><div class="num" style="font-size:80px" data-count="25" data-suf="%">0</div><div style="font:500 20px var(--ui)">antes de impuestos</div></div>
+      </div>
+      <div class="card in d5" style="margin-top:22px">
+        <div style="font:600 20px var(--ui);letter-spacing:.12em;color:var(--p7);margin-bottom:16px">INGRESOS PROYECTADOS</div>
+        <div id="years" style="display:flex;gap:36px;align-items:flex-end;height:250px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"></div><div class="who">Presenta Abril</div>
+</section>
+
+<!-- 15 Impacto, ODS y legal -->
+<section class="sl water" data-who="Abril" data-title="Impacto y marco legal">
+  <div class="eyebrow in d1" style="color:#fff">Impacto y marco legal</div>
+  <h2 class="in d2" style="color:#fff;font-size:70px">Por cada 10 parches, <i style="color:#fff">un kit a una escuela</i></h2>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:20px">
+    <div class="in d3" style="background:#4C9F38;color:#fff;border-radius:30px;padding:30px"><b style="font:700 80px var(--ui)">3</b><div style="font:600 26px var(--ui)">SALUD Y BIENESTAR</div></div>
+    <div class="in d3" style="background:#C5192D;color:#fff;border-radius:30px;padding:30px"><b style="font:700 80px var(--ui)">4</b><div style="font:600 26px var(--ui)">EDUCACIÓN DE CALIDAD</div></div>
+    <div class="in d4" style="background:#FF3A21;color:#fff;border-radius:30px;padding:30px"><b style="font:700 80px var(--ui)">5</b><div style="font:600 26px var(--ui)">IGUALDAD DE GÉNERO</div></div>
+    <div class="in d4" style="background:#BF8B2E;color:#fff;border-radius:30px;padding:30px"><b style="font:700 80px var(--ui)">12</b><div style="font:600 26px var(--ui)">PRODUCCIÓN Y CONSUMO RESPONSABLES</div></div>
+  </div>
+  <div class="in d5" style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px">
+    <div class="card"><b style="font:400 40px var(--disp);color:var(--p7)">SAS</b><div style="font:500 23px var(--ui)">en línea y sin costo · marca y diseño ante el IMPI</div></div>
+    <div class="card"><b style="font:400 40px var(--disp);color:var(--p7)">COFEPRIS</b><div style="font:500 23px var(--ui)">consulta de clasificación · etiqueta NOM‑137 · Pro con fabricante certificado</div></div>
+    <div class="card"><b style="font:400 40px var(--disp);color:var(--p7)">Datos</b><div style="font:500 23px var(--ui)">Ley de Protección de Datos Personales · cifrado · sin venta de datos</div></div>
+  </div>
+  <div class="who" style="color:rgba(255,255,255,.6)">Presenta Abril</div>
+</section>
+
+<!-- 16 Equipo y cierre -->
+<section class="sl water" data-who="Abril" data-title="Cierre">
+  <div style="display:grid;grid-template-columns:1fr 520px;gap:60px;height:100%;align-items:center">
+    <div>
+      <div class="logo in d1" style="width:780px"></div>
+      <h2 class="in d2" style="color:#fff;font-size:76px;text-shadow:0 6px 30px rgba(120,20,50,.35)">¿Lista para sentir tu ciclo diferente?</h2>
+      <div class="in d3" style="display:flex;flex-wrap:wrap;gap:4px;max-width:1150px">
+        <span class="chip">Abril Miranda Villa · fundadora</span><span class="chip">Yaraleth Romero</span><span class="chip">Paulina Vázquez</span><span class="chip">Belinda Cruz</span><span class="chip">Mia Pineda</span><span class="chip">Marisol Cardona</span><span class="chip">Yareli Trinidad</span>
+      </div>
+    </div>
+    <div class="in d4" style="text-align:center">
+      <img class="masc" src="brand/mascota-frente.png" alt="" style="width:260px">
+      <div style="background:#fff;border-radius:30px;padding:22px;margin-top:10px;box-shadow:0 30px 60px rgba(110,30,50,.25)"><div id="qrProtos" style="width:260px;height:260px;margin:0 auto"></div><div style="font:600 22px var(--ui);color:var(--p7);margin-top:8px">Pruébalo tú: prototipos</div></div>
+    </div>
+  </div>
+  <div class="who" style="color:rgba(255,255,255,.6)">Gracias · Q&amp;A</div>
+</section>
+
+</div>
+<div id="prog"></div>
+<div id="status">Teclas ← → · clic avanza</div>
+<div id="qrbox" class="hide"><div id="qrSmall"></div>Control en tu celular</div>
+<div id="hint"><div><b>SOMA en vivo</b>Escanea con tu celular para controlar la presentación<div class="qrbig" id="qrBig"></div><span id="ctrlUrl" style="font-size:16px;opacity:.7"></span><div style="margin-top:22px;font-size:18px;opacity:.8">Toca la pantalla para empezar · pantalla completa con F</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* ---------- guion por escena (lo ve quien presenta en el control del celular) ---------- */
+const NOTES=[
+`«Levanten la mano si alguna vez cancelaron un plan, faltaron a clase o se tomaron pastilla tras pastilla por cólicos. Eso no es raro: es normal… y no debería serlo. Somos SOMA y hoy les presentamos un parche inteligente y una app hechos para tu ciclo.» → Yaraleth`,
+`«Según UNICEF, Essity y Menstruación Digna (2026), el 34% dejó de hacer actividades por el dolor; el 31% de las niñas menores de 15 faltó a la escuela por su periodo, y el 66% recibió poca o ninguna información en su primera menstruación. El problema no es solo el dolor: hoy no hay algo cómodo, discreto y que te explique tu ciclo.»`,
+`«Lo comprobamos con 90 personas en noviembre: al 61% el dolor le afecta su actividad física; el 83% calificó la idea con 4 o 5; el 75% acepta un parche adhesivo; el 92% quiere un calendario en la app, y el 79% espera pagar menos de 800 pesos.» → Paulina`,
+`«SOMA es un solo parche en V que se pega en el vientre bajo, justo donde duele. Mide 4 mm. Hay dos versiones: Esencial, con calor de 38 a 42 grados y vibración, a $789; y Pro, que además tiene TENS, una corriente suave que bloquea la señal de dolor, a $1,099.»`,
+`«Por dentro tiene capas: la funda tejida, el núcleo con batería, Bluetooth y sensores, el calefactor, la lámina que reparte el calor, la piel de silicona con los motores en las alas y el adhesivo médico. El núcleo se quita con imanes y la funda va a la lavadora. Y es seguro: doble sensor, corte a 45 °C y apagado automático.»`,
+`«Usarlo toma cuatro pasos: lo pegas, acercas tu celular y se empareja por NFC, eliges calor y vibración —o dejas que la app se adelante al dolor— y al final quitas el núcleo, lo cargas y lavas la funda.» → Abril`,
+`(Muestra la app en vivo: toca «Crear mi cuenta».) «La app predice tu periodo con tus registros, programa el calor preventivo, tiene un asistente —el ajolote— que responde solo con fuentes científicas, y arma un reporte para tu médica. Los cálculos se hacen en tu celular y nunca vendemos datos. En la fase 2 llega el reloj.»`,
+`(Mueve el ciclo en 3D.) «Así entiendes qué pasa en tu cuerpo cada día: crece el folículo, se libera el óvulo, se engrosa el endometrio. En la app se ve con realidad aumentada sobre tu mesa.»`,
+`«Y la página web cuenta la historia mientras bajas: el parche se arma, el ciclo late y se abre la caja. La hicimos con video generado con IA y código propio.» → Belinda`,
+`«¿A quién se lo vendemos? Primero a estudiantes de 18 a 24 años en La Laguna, el 54% de nuestra encuesta. Después a adolescentes, donde compra mamá o papá, y a escuelas. En la Zona Metropolitana hay 463 mil mujeres de 10 a 49 años; 231 mil tienen molestias frecuentes; el primer año buscamos 1,400 clientas.»`,
+`«Construimos en público, como Rhode: lives cada jueves donde la comunidad vota funciones, creadoras locales que ganan comisión con su código, y tarjetas NFC: acercas el celular y se abren nuestras redes y la app.»`,
+`«La marca se siente: el espectacular, la bolsa de agua caliente reinventada, y dos kits: el Kit SOMA en mármol rosa y el Kit Rose Gold que armas a tu gusto.»`,
+`«Los componentes electrónicos vienen de Shenzhen; la silicona, la resina y las fundas, de proveedores de La Laguna. Ensamblamos y probamos el 100% en Torreón, y vendemos en línea, en Mercado Libre, en farmacias y en escuelas.» → Abril`,
+`«El Esencial cuesta $789 con IVA: $480 de costo variable, $97 de costos fijos por parche, 18% de utilidad e IVA. Nuestro punto de equilibrio es de 88 parches al mes; la inversión inicial es de $288 mil, de preventa, premios, socias e incubadora. Proyectamos $1.24 millones el año 1 y $4.59 millones el año 3.»`,
+`«Nos alineamos con los ODS 3, 4, 5 y 12, y lo medimos: por cada 10 parches donamos un kit educativo a una escuela. Y lo hacemos bien: SAS, registro ante el IMPI, consulta a COFEPRIS, etiqueta NOM‑137 y protección de datos.»`,
+`«Somos siete fundadoras que quieren que ninguna estudiante pause su vida por su periodo. ¿Lista para sentir tu ciclo diferente? Gracias. Estamos listas para sus preguntas.»`];
+
+/* ---------- escenario y navegación ---------- */
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.sl')];let cur=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;stage.style.transformOrigin='50% 50%';stage.style.left='50%';stage.style.top='50%';stage.style.translate='0 0';stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+stage.style.transformOrigin='50% 50%';addEventListener('resize',fit);fit();
+function go(i){i=Math.max(0,Math.min(S.length-1,i));const old=S[cur];cur=i;
+ S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('prev',k<i)});
+ // iframes: solo la escena activa (y la siguiente) cargan su prototipo para no saturar la GPU
+ S.forEach((s,k)=>s.querySelectorAll('iframe[data-src]').forEach(f=>{const want=(k===i||k===i+1);if(want&&!f.src)f.src=f.dataset.src;if(!want&&f.src&&k!==i){f.removeAttribute('src')}}));
+ enter(S[i]);document.getElementById('prog').style.width=((i+1)/S.length*100)+'%';send();try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}else if(e.key==='q'||e.key==='Q'){document.getElementById('qrbox').classList.toggle('hide')}});
+stage.addEventListener('click',e=>{if(e.target.closest('iframe'))return;go(e.clientX<innerWidth*.25?cur-1:cur+1)});
+
+/* ---------- animaciones al entrar ---------- */
+function countUp(el){const to=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf!==undefined?el.dataset.suf:(to<=100&&!el.dataset.pre?'%':'');const t0=performance.now();
+ (function f(t){const k=Math.min(1,(t-t0)/1600),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=pre+v.toLocaleString('es-MX')+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+const SURV=[['Le interesa la idea (4 o 5 de 5)',83],['Quiere un calendario en la app',92],['Acepta un parche adhesivo',75],['Espera pagar menos de $800',79],['El dolor afecta su actividad física',61],['Usaría la app en el reloj',50]];
+document.getElementById('surv').innerHTML=SURV.map(([t,v])=>`<div style="margin:0 0 26px"><div style="display:flex;justify-content:space-between;font:500 28px var(--ui);margin-bottom:10px"><span>${t}</span><b style="font:400 40px var(--disp);color:var(--p7)">${v}%</b></div><div class="bar"><i data-w="${v}"></i></div></div>`).join('');
+const YRS=[['Año 1',1.24],['Año 2',2.60],['Año 3',4.59]];
+document.getElementById('years').innerHTML=YRS.map(([y,v])=>`<div style="flex:1;text-align:center"><div style="font:400 40px var(--disp);color:var(--p7)">$${v.toFixed(2)} M</div><div class="yb" data-h="${v/4.59*170}" style="height:0;margin-top:10px;border-radius:18px 18px 6px 6px;background:linear-gradient(#E49C9D,#C34966);transition:height 1.4s cubic-bezier(.2,.7,.2,1)"></div><div style="font:600 20px var(--ui);margin-top:10px">${y}</div></div>`).join('');
+const LAYERS=[['Funda tejida lavable','#ECB7B4',0],['Núcleo: batería, Bluetooth, sensores','#fdf4f2',1],['Calefactor flexible 60 × 60 mm','#D3707C',2],['Lámina de grafito (reparte el calor)','#4a2530',3],['Piel de silicona + 2 motores','#F4D2CD',4],['Adhesivo médico reutilizable','#E49C9D',5]];
+const V='M10,40 Q300,22 590,40 Q604,40 600,60 C590,150 520,230 430,290 Q300,370 170,290 C80,230 10,150 0,60 Q-4,40 10,40Z';
+document.getElementById('stack').innerHTML=LAYERS.map(([n,c,i])=>`<div class="layer" data-i="${i}" style="top:200px;opacity:0"><svg viewBox="-10 0 620 380" width="620" height="380" style="overflow:visible;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35));transform:perspective(900px) rotateX(58deg)"><path d="${V}" fill="${c}" stroke="rgba(255,255,255,.6)" stroke-width="3"/>${i===1?'<ellipse cx="300" cy="140" rx="110" ry="80" fill="#fff" stroke="#C34966" stroke-width="6"/><circle cx="300" cy="140" r="24" fill="none" stroke="#C34966" stroke-width="8"/>':''}${i===4?'<circle cx="120" cy="110" r="26" fill="#9a8f8f"/><circle cx="480" cy="110" r="26" fill="#9a8f8f"/>':''}</svg><div class="lbl" style="left:720px;top:${150}px;opacity:0"><b>${String(i+1).padStart(2,'0')}</b> · ${n}</div></div>`).join('');
+const CODE=`<span class="c">// La cámara recorre la historia mientras bajas</span>
+<span class="k">const</span> escenas = [
+  { p: <span class="s">0.00</span>, foco: <span class="s">'agua'</span> },
+  { p: <span class="s">0.28</span>, foco: <span class="s">'parche'</span> },
+  { p: <span class="s">0.46</span>, foco: <span class="s">'capas'</span> },
+  { p: <span class="s">0.62</span>, foco: <span class="s">'ciclo'</span> },
+  { p: <span class="s">0.86</span>, foco: <span class="s">'caja'</span> }
+];
+addEventListener(<span class="s">'scroll'</span>, () => {
+  progreso = scrollY / (alto - pantalla);
+  camara.moverA(escenaEn(progreso));
+});
+<span class="c">// El núcleo se separa capa por capa</span>
+capas.forEach((capa, i) =>
+  capa.position.y = i * separar(progreso));`;
+function typeCode(){const el=document.getElementById('code');const plain=CODE;let i=0;el.innerHTML='';const id=setInterval(()=>{i+=6;
+ // escribe sin romper etiquetas: corta en el texto visible
+ let out='',vis=0,j=0;while(j<plain.length&&vis<i){if(plain[j]==='<'){const e=plain.indexOf('>',j);out+=plain.slice(j,e+1);j=e+1}else{out+=plain[j];j++;vis++}}
+ el.innerHTML=out+(j<plain.length?'▍':'');if(j>=plain.length||!S[cur].contains(el))clearInterval(id)},40)}
+let webTimer=null;
+function enter(s){
+ s.querySelectorAll('[data-count]').forEach(countUp);
+ s.querySelectorAll('.bar i').forEach(b=>{b.style.width='0';requestAnimationFrame(()=>setTimeout(()=>b.style.width=b.dataset.w+'%',300))});
+ s.querySelectorAll('.yb').forEach(b=>{b.style.height='0';setTimeout(()=>b.style.height=b.dataset.h+'px',500)});
+ const d=document.getElementById('donut');if(s.contains(d)){d.style.background='conic-gradient(#ecd5d6 0 100%)';setTimeout(()=>d.style.background='conic-gradient(#a13271 0 60.8%,#ff6fb8 60.8% 73.1%,#ff008a 73.1% 86.2%,#5c1438 86.2% 100%)',400)}
+ s.querySelectorAll('.layer').forEach(l=>{const i=+l.dataset.i;l.style.transition='none';l.style.transform='translateY(0)';l.style.opacity=0;l.querySelector('.lbl').style.opacity=0;
+  setTimeout(()=>{l.style.transition='';l.style.opacity=1;l.style.transform=`translateY(${(i-2.5)*118}px)`;setTimeout(()=>l.querySelector('.lbl').style.opacity=1,900+i*120)},500+i*90)});
+ if(s.contains(document.getElementById('code')))setTimeout(typeCode,600);
+ clearInterval(webTimer);const wf=document.getElementById('webf');
+ if(s.contains(wf)){let y=0;webTimer=setInterval(()=>{try{const w=wf.contentWindow;if(!w||!w.document.body)return;const H=w.document.documentElement.scrollHeight-w.innerHeight;y=(y+4)%Math.max(H,1);w.scrollTo(0,y)}catch(e){}},30)}
+}
+/* burbujas de la portada */
+document.getElementById('bubs').innerHTML=Array.from({length:22},(_,i)=>{const z=10+Math.random()*40;return `<span class="bub" style="left:${Math.random()*1920}px;top:${1080+Math.random()*600}px;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*15}s"></span>`}).join('');
+
+/* envíos animados en el mapa de proveedores */
+document.getElementById('dots').innerHTML=['r1','r2','r3','r4','r5','r6','r7'].flatMap((r,i)=>[0,1,2].map(k=>`<circle r="${i<3?9:8}" fill="${i<3?'#ECB7B4':'#fff'}"><animateMotion dur="${i<3?4.5:3.6}s" begin="${(k*1.5+i*.3).toFixed(1)}s" repeatCount="indefinite"><mpath href="#${r}"/></animateMotion></circle>`)).join('');
+
+/* ---------- QR ---------- */
+function qrSvg(text,el,cell){const q=qrcode(0,'M');q.addData(text);q.make();el.innerHTML=q.createSvgTag({cellSize:cell,margin:0,scalable:true})}
+const base=location.href.replace(/presentar\.html.*$/,'');
+qrSvg(base,document.getElementById('qrProtos'),6);
+
+/* ---------- control remoto (PeerJS) ---------- */
+let room;try{room=localStorage.getItem('soma-room')}catch(e){}
+if(!room){room=Math.random().toString(36).slice(2,7);try{localStorage.setItem('soma-room',room)}catch(e){}}
+const ctrl=base+'control.html?sala='+room;
+qrSvg(ctrl,document.getElementById('qrBig'),8);qrSvg(ctrl,document.getElementById('qrSmall'),4);document.getElementById('ctrlUrl').textContent=ctrl;
+const st=document.getElementById('status');let conns=[];
+function send(){const m={t:'state',i:cur,n:S.length,title:S[cur].dataset.title,who:S[cur].dataset.who,note:NOTES[cur]||'',next:S[cur+1]?S[cur+1].dataset.title+' · '+S[cur+1].dataset.who:'Fin',list:S.map(s=>[s.dataset.title,s.dataset.who])};conns.forEach(c=>{try{c.open&&c.send(m)}catch(e){}})}
+let peer;function startPeer(){try{peer=new Peer('soma-'+room);
+ peer.on('open',()=>st.textContent='Control listo · sala '+room+' · Q muestra el QR');
+ peer.on('connection',c=>{conns.push(c);c.on('open',()=>{st.textContent='Celular conectado';send()});c.on('data',d=>{if(d.t==='next')go(cur+1);else if(d.t==='prev')go(cur-1);else if(d.t==='go')go(d.i)});c.on('close',()=>{conns=conns.filter(x=>x!==c);st.textContent='Celular desconectado'})});
+ peer.on('error',e=>{st.textContent='Control: '+e.type+' · usa teclado';if(e.type==='unavailable-id'){setTimeout(()=>{try{peer.destroy()}catch(_){};startPeer()},3000)}});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+}catch(e){st.textContent='Control remoto no disponible · usa teclado'}}
+startPeer();
+document.getElementById('hint').onclick=()=>{document.getElementById('hint').remove();document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
+const h=parseInt(location.hash.slice(1));go(isNaN(h)?0:h-1);
+</script>
+</body></html>
