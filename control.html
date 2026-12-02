@@ -29,7 +29,7 @@ button:active{transform:scale(.97)}
 #list small{color:var(--p2)}
 #msg{font:500 15px Jost;color:var(--p2);text-align:center;margin-top:30%}
 </style></head><body>
-<header><span><i id="dot"></i><span id="conn">Conectando…</span></span><span id="openList">Escenas ☰</span></header>
+<header><span><i id="dot"></i><span id="conn">Conectando…</span></span><span><span id="snd" style="margin-right:14px">🔊</span><span id="openList">Escenas ☰</span></span></header>
 <div class="now"><span id="who">—</span><div id="title">SOMA en vivo</div><div id="count"></div></div>
 <div id="note"><div id="msg">Abre <b>presentar.html</b> en la computadora y escanea su QR.</div></div>
 <div id="next"></div>
@@ -41,8 +41,9 @@ const sala=new URLSearchParams(location.search).get('sala');const $=id=>document
 function buzz(){try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
 function cmd(m){buzz();if(conn&&conn.open)conn.send(m)}
 $('nextb').onclick=()=>cmd({t:'next'});$('prev').onclick=()=>cmd({t:'prev'});
+$('snd').onclick=()=>cmd({t:'mute'});
 $('openList').onclick=()=>$('list').classList.toggle('open');
-function render(s){state=s;$('who').textContent='Presenta '+s.who;$('title').textContent=s.title;$('count').textContent=(s.i+1)+' de '+s.n;$('note').textContent=s.note;$('next').textContent='Sigue: '+s.next;
+function render(s){state=s;$('snd').textContent=s.muted?'🔇':'🔊';$('who').textContent='Presenta '+s.who;$('title').textContent=s.title;$('count').textContent=(s.i+1)+' de '+s.n;$('note').textContent=s.note;$('next').textContent='Sigue: '+s.next;
  $('list').innerHTML='<div style="border:0;font:600 13px Jost;letter-spacing:.14em;text-transform:uppercase;color:#ECB7B4">Toca una escena para saltar</div>'+s.list.map((x,i)=>`<div data-i="${i}" class="${i===s.i?'on':''}"><span>${i+1}. ${x[0]}</span><small>${x[1]}</small></div>`).join('');
  $('list').querySelectorAll('[data-i]').forEach(d=>d.onclick=()=>{cmd({t:'go',i:+d.dataset.i});$('list').classList.remove('open')})}
 function connect(){if(!sala){$('conn').textContent='Falta la sala: escanea el QR';return}
