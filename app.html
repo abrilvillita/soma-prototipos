@@ -77,6 +77,36 @@ canvas.three{width:100%;display:block;border-radius:22px}
 .splash img{width:150px;margin-top:24px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 12px 24px rgba(120,20,50,.3))}
 .splash .step{width:100%;margin-top:26px;background:rgba(255,255,255,.88);border-radius:26px;padding:16px;color:#4a2530;text-align:left}
 button:focus-visible{outline:2px solid var(--p7);outline-offset:2px}
+/* flujo de acceso (diseño de la diseñadora): bienvenida, recorrido, iniciar sesión, registro y personalizar */
+#splash{position:absolute;inset:0;z-index:28;transition:opacity .45s}
+.av{position:absolute;inset:0;display:none;flex-direction:column;padding:70px 26px 34px;color:#fff;font-family:var(--f-s);overflow-y:auto;scrollbar-width:none}
+.av.on{display:flex;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+.av-wel{background:linear-gradient(180deg,rgba(255,236,236,.42),rgba(244,200,204,.25)),url(brand/agua-limpia.jpg) 30% 50%/auto 120%;align-items:center;justify-content:center;text-align:center}
+.av-wel .lgw{width:300px;height:130px;background:linear-gradient(180deg,#C34966,#E9A9A6);-webkit-mask:url(brand/logo-mask.png) center/contain no-repeat;mask:url(brand/logo-mask.png) center/contain no-repeat;filter:drop-shadow(0 6px 18px rgba(120,20,50,.25))}
+.av-wel .bot{position:absolute;left:26px;right:26px;bottom:44px;text-align:center}
+.pbtn{width:100%;border:0;border-radius:999px;padding:17px;background:#c95a70;color:#fff;font:500 20px var(--f-s);cursor:pointer;box-shadow:0 10px 24px rgba(140,30,60,.25);transition:transform .15s}
+.pbtn:active{transform:scale(.97)}
+.lbtn{background:none;border:0;color:#fff;font:500 17px var(--f-s);margin-top:16px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.av-on{background:linear-gradient(180deg,#d97f8b,#c95a72);align-items:center;text-align:center}
+.av-on .slides{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
+.av-on h3{font:500 34px/1.25 var(--f-s);margin:0 0 26px}
+.av-on p{font:500 20px/1.45 var(--f-s);margin:0;opacity:.95}
+.dots{display:flex;gap:12px;justify-content:center;margin:26px 0 30px}.dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.75);border:2px solid transparent;box-sizing:border-box}.dots i.on{background:none;border-color:#fff}
+.av-in{background:linear-gradient(180deg,#f6d6d4 0%,#eab0b3 45%,#d3707c 100%);color:#c34966}
+.back{background:none;border:0;color:#7a2d42;font:400 34px var(--f-u);width:40px;cursor:pointer;padding:0;text-align:left;line-height:1}
+.av-in h3{font:500 34px/1.1 var(--f-s);text-align:center;margin:10px 0 2px;color:#c34966}.av-in .sub2{text-align:center;font:500 22px var(--f-s);color:#c34966;margin-bottom:40px}
+.fld{display:flex;align-items:center;gap:12px;border-radius:999px;background:rgba(214,120,138,.75);padding:15px 22px;margin-bottom:16px}
+.fld svg{width:24px;height:24px;flex:none;stroke:#fbe0e2;fill:none;stroke-width:2}
+.fld input{border:0;background:none;outline:0;color:#fff;font:500 18px var(--f-s);width:100%;min-width:0}.fld input::placeholder{color:#fde3e5}
+.forgot{align-self:flex-end;background:none;border:0;color:#fff;font:500 15px var(--f-s);text-decoration:underline;margin:-4px 4px 20px;cursor:pointer}
+.orl{display:flex;align-items:center;gap:12px;margin:20px 0;color:#fff;font:500 16px var(--f-s)}.orl:before,.orl:after{content:"";flex:1;height:2px;background:rgba(255,255,255,.8)}
+.gbtn{width:100%;border:0;border-radius:999px;padding:15px;background:#fbe3e3;color:#c34966;font:500 18px var(--f-s);display:flex;justify-content:center;align-items:center;gap:12px;cursor:pointer}
+.gbtn b{font:700 24px var(--f-u)}
+.foot2{text-align:center;color:#fff;font:500 16px var(--f-s);margin-top:18px}.foot2 button{background:none;border:0;color:#fff;font:600 16px var(--f-s);text-decoration:underline;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;color:#fff;font:500 13.5px/1.4 var(--f-u);margin:4px 6px 16px}.chk input{width:20px;height:20px;accent-color:#c34966;flex:none}
+.av-setup{background:linear-gradient(180deg,#f6d6d4,#eab0b3 60%,#d98a95);color:#4a2530}
+.av-setup .step{background:rgba(255,255,255,.9);border-radius:26px;padding:18px;color:#4a2530;font-family:var(--f-u)}
+.err{color:#fff;background:rgba(122,45,66,.55);border-radius:14px;padding:8px 12px;font:500 14px var(--f-u);margin:-6px 0 14px;display:none}
 </style>
 
 <aside class="side">
@@ -89,14 +119,52 @@ button:focus-visible{outline:2px solid var(--p7);outline-offset:2px}
   <div class="status"><span id="clock">9:41</span><span>●●● 78%</span></div>
 
   <!-- bienvenida -->
-  <div class="splash" id="splash">
-    <div class="lg2" role="img" aria-label="SOMA · Hecho para tu ciclo"></div>
-    <img src="brand/mascota-frente.png" alt="Ajolote de SOMA">
-    <div class="step"><div class="lbl">Antes de empezar</div>
-      <div style="margin-top:10px;font:600 13px var(--f-u)">Idioma</div><div class="row" style="margin-top:6px" data-group="lang"><button class="jelly on">Español</button><button class="jelly">English</button><button class="jelly">Português</button></div>
+  <div id="splash">
+  <section class="av av-wel on" id="av-wel">
+    <div class="lgw" role="img" aria-label="SOMA · Hecho para tu ciclo"></div>
+    <div class="bot"><button class="pbtn" data-av="av-on">Comenzar</button><br><button class="lbtn" data-av="av-in">Iniciar sesión</button></div>
+  </section>
+  <section class="av av-on" id="av-on">
+    <div class="slides"><h3 id="onT">Tu compañera<br>en cada etapa</h3><p id="onP">Registra tu ciclo, monitorea tus emociones y controla tu parche SOMA</p></div>
+    <div class="dots" id="onD"><i class="on"></i><i></i><i></i></div>
+    <button class="pbtn" id="onNext">Siguiente</button><button class="lbtn" data-av="av-in" style="text-decoration:none;opacity:.85">Omitir</button>
+  </section>
+  <section class="av av-in" id="av-in">
+    <button class="back" data-av="av-wel" aria-label="Regresar">‹</button>
+    <h3>Iniciar sesión</h3><div class="sub2">Bienvenida de nuevo</div>
+    <label class="fld"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input type="email" placeholder="Correo electrónico" id="inMail" autocomplete="email"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" placeholder="Contraseña" id="inPass" autocomplete="current-password"></label>
+    <div class="err" id="inErr"></div>
+    <button class="forgot" id="forgot">¿Olvidaste tu contraseña?</button>
+    <button class="pbtn" id="doLogin">Iniciar sesión</button>
+    <div class="orl">o</div>
+    <button class="gbtn" data-av="av-setup"><b>G</b>Continuar con Google</button>
+    <div class="foot2">¿No tienes cuenta? <button data-av="av-up">Regístrate</button></div>
+  </section>
+  <section class="av av-in" id="av-up">
+    <button class="back" data-av="av-in" aria-label="Regresar">‹</button>
+    <h3>Crea tu cuenta</h3><div class="sub2" style="margin-bottom:26px">Hecha para tu ciclo</div>
+    <label class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><input placeholder="Nombre" id="upName" autocomplete="given-name"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input type="email" placeholder="Correo electrónico" id="upMail" autocomplete="email"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" placeholder="Contraseña (8 o más)" id="upPass" autocomplete="new-password"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="text" placeholder="Nacimiento dd/mm/aaaa" id="upBirth" inputmode="numeric"></label>
+    <label class="chk"><input type="checkbox" id="upOk"> Acepto el aviso de privacidad: mis datos se cifran y no se venden. Si soy menor de 18, mi mamá, papá o tutor también acepta.</label>
+    <div class="err" id="upErr"></div>
+    <button class="pbtn" id="doSignup">Crear cuenta</button>
+    <div class="orl">o</div>
+    <button class="gbtn" data-av="av-setup"><b>G</b>Continuar con Google</button>
+  </section>
+  <section class="av av-setup" id="av-setup">
+    <h3 style="font:500 32px/1.15 var(--f-s);color:#c34966;margin:0 0 6px">Personaliza SOMA</h3><div style="font:500 17px var(--f-s);color:#7a2d42;margin-bottom:18px" id="hiName">Lo puedes cambiar cuando quieras</div>
+    <div class="step">
+      <div style="font:600 13px var(--f-u)">Idioma</div><div class="row" style="margin-top:6px" data-group="lang"><button class="jelly on">Español</button><button class="jelly">English</button><button class="jelly">Português</button></div>
       <div style="margin-top:12px;font:600 13px var(--f-u)">Tema</div><div class="row" style="margin-top:6px" data-group="theme"><button class="jelly on" data-t="light">Claro</button><button class="jelly" data-t="dark">Oscuro</button></div>
-      <button class="jelly on" id="start" style="width:100%;margin-top:16px;padding:15px;font-size:15px">Crear mi cuenta</button></div>
-  </div>
+      <div style="margin-top:12px;font:600 13px var(--f-u)">¿Cuándo empezó tu último periodo?</div><div class="row" style="margin-top:6px" data-group="last"><button class="jelly">Hoy</button><button class="jelly on">Hace 5 días</button><button class="jelly">Hace 2 semanas</button></div>
+      <div style="margin-top:12px;font:600 13px var(--f-u)">Tu ciclo suele durar</div><div class="row" style="margin-top:6px" data-group="len"><button class="jelly">26 días</button><button class="jelly on">28 días</button><button class="jelly">30+ días</button></div>
+      <div class="li" style="padding:12px 0 2px;border:0"><span style="font-size:13.5px;font-weight:600">Avisarme antes de mi periodo</span><button class="toggle" aria-pressed="true" aria-label="Avisos"></button></div>
+      <button class="jelly on" id="start" style="width:100%;margin-top:12px;padding:15px;font-size:15px">Empezar</button></div>
+  </section>
+</div>
 
   <!-- inicio -->
   <section class="screen on" id="s-home">
@@ -156,7 +224,7 @@ button:focus-visible{outline:2px solid var(--p7);outline-offset:2px}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const SCREENS=[['s-home','Inicio y ciclo'],['s-patch','Control del parche'],['s-cycle','Ciclo en 3D'],['s-chat','Asistente ajolote'],['s-more','Perfil, reloj y widgets']];
-const nav=$('#nav');const sb=document.createElement('button');sb.textContent='Bienvenida';sb.onclick=()=>{$('#splash').style.display='flex';$('#splash').style.opacity=1;mark()};nav.appendChild(sb);
+const nav=$('#nav');const sb=document.createElement('button');sb.textContent='Bienvenida';sb.onclick=()=>{$('#splash').style.display='block';$('#splash').style.opacity=1;onI=0;onShow();av('av-wel');mark()};nav.appendChild(sb);
 SCREENS.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.go=id;nav.appendChild(b)});
 function go(id){$('#splash').style.display='none';$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));mark(id);buzz(8)}
 function mark(id){$$('#nav button').forEach(b=>b.setAttribute('aria-pressed',id?b.dataset.go===id:!b.dataset.go))}
@@ -164,6 +232,20 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   const j=e.target.closest('.jelly');if(j){buzz(6);const grp=j.parentElement;if(grp.dataset.group){[...grp.children].forEach(c=>c.classList.toggle('on',c===j))}else if(grp.hasAttribute('data-multi'))j.classList.toggle('on');}
   const t=e.target.closest('.toggle');if(t){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');buzz(10)}});
 $('#start').onclick=()=>{$('#splash').style.opacity=0;setTimeout(()=>go('s-home'),400)};
+function av(id){$$('.av').forEach(v=>v.classList.toggle('on',v.id===id));buzz(8)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-av]');if(t){e.preventDefault();av(t.dataset.av)}});
+const ON=[['Tu compañera<br>en cada etapa','Registra tu ciclo, monitorea tus emociones y controla tu parche SOMA'],['Calor antes<br>del dolor','La app aprende de tus registros y enciende tu parche justo cuando lo necesitas'],['Tus datos<br>son tuyos','Todo se cifra en tu celular. Sin anuncios y sin venta de datos']];let onI=0;
+function onShow(){$('#onT').innerHTML=ON[onI][0];$('#onP').textContent=ON[onI][1];$$('#onD i').forEach((d,i)=>d.classList.toggle('on',i===onI));$('#onNext').textContent=onI===2?'Crear mi cuenta':'Siguiente'}
+$('#onNext').onclick=()=>{if(onI<2){onI++;onShow();buzz(8)}else{av('av-up')}};
+let sx=null;$('#av-on').addEventListener('pointerdown',e=>sx=e.clientX);$('#av-on').addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50){onI=Math.max(0,Math.min(2,onI+(d<0?1:-1)));onShow()}});
+const errMsg=(id,m)=>{const el=$(id);el.textContent=m;el.style.display=m?'block':'none'};
+const okMail=m=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+$('#doLogin').onclick=()=>{const m=$('#inMail').value.trim(),p=$('#inPass').value;if(!okMail(m))return errMsg('#inErr','Escribe un correo válido');if(p.length<8)return errMsg('#inErr','La contraseña tiene al menos 8 caracteres');errMsg('#inErr','');av('av-setup')};
+$('#forgot').onclick=()=>errMsg('#inErr','Te enviamos un enlace a tu correo para crear una nueva contraseña (prototipo)');
+$('#doSignup').onclick=()=>{const n=$('#upName').value.trim(),m=$('#upMail').value.trim(),p=$('#upPass').value,bd=$('#upBirth').value.trim();
+ if(!n)return errMsg('#upErr','¿Cómo te llamas?');if(!okMail(m))return errMsg('#upErr','Escribe un correo válido');if(p.length<8)return errMsg('#upErr','Usa 8 caracteres o más');
+ if(!/^\d{2}\/\d{2}\/\d{4}$/.test(bd))return errMsg('#upErr','Escribe tu fecha como dd/mm/aaaa');if(!$('#upOk').checked)return errMsg('#upErr','Acepta el aviso de privacidad para continuar');
+ errMsg('#upErr','');$('#hiName').textContent='Hola, '+n+'. Lo puedes cambiar cuando quieras';av('av-setup')};
 $$('[data-group="theme"] .jelly').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.app=b.dataset.t;$('#dark').setAttribute('aria-pressed',b.dataset.t==='dark')}));
 $('#dark').addEventListener('click',()=>{setTimeout(()=>document.documentElement.dataset.app=$('#dark').getAttribute('aria-pressed')==='true'?'dark':'light')});
 mark();
