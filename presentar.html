@@ -26,6 +26,7 @@ p.lead{font:400 31px/1.45 var(--ui);color:var(--mut);max-width:30ch;margin:0}
 .deep p.lead{color:#f4d2cd}
 .who{position:absolute;right:56px;bottom:36px;font:600 18px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(74,37,48,.45)}
 .deep .who,.water .who{color:rgba(255,255,255,.55)}
+.who{display:none}
 .foot{position:absolute;left:56px;bottom:34px;width:56px;height:56px;background:var(--p7);-webkit-mask:url(brand/isotipo-mask.png) center/contain no-repeat;mask:url(brand/isotipo-mask.png) center/contain no-repeat;opacity:.8}
 .deep .foot,.water .foot{background:#fff}
 .in{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -97,7 +98,7 @@ svg .node{fill:#fff}svg text{font-family:Jost,sans-serif}
 /* control/QR */
 #qrbox{position:fixed;right:18px;bottom:18px;z-index:20;background:#fff;border-radius:18px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;font:600 12px var(--ui);color:var(--ink);transition:opacity .4s}
 #qrbox svg{display:block;width:150px;height:150px}#qrbox.hide{opacity:0;pointer-events:none}
-#status{position:fixed;left:18px;bottom:16px;z-index:20;font:600 12px var(--ui);letter-spacing:.1em;color:rgba(255,255,255,.55);text-transform:uppercase}
+#status{transition:opacity .8s;position:fixed;left:18px;bottom:16px;z-index:20;font:600 12px var(--ui);letter-spacing:.1em;color:rgba(255,255,255,.55);text-transform:uppercase}
 #prog{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,#E49C9D,#C34966);z-index:20;transition:width .6s}
 #hint{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(42,15,28,.88);color:#fff;text-align:center;font:500 22px/1.5 var(--ui);cursor:pointer}
 #hint b{display:block;font:400 64px var(--disp);margin-bottom:16px}
@@ -336,17 +337,41 @@ svg .node{fill:#fff}svg text{font-family:Jost,sans-serif}
   <div class="foot"></div><div class="who">Belinda</div>
 </section>
 
-<!-- 15 Campaña y empaques -->
-<section class="sl" style="background:#f6eeeb" data-who="Belinda" data-title="Campaña y empaques">
-  <div class="eyebrow in d1">Campaña y empaques</div>
+<!-- 15 Campaña -->
+<section class="sl" style="background:#f6eeeb" data-who="Belinda" data-title="Campaña">
+  <div class="eyebrow in d1">Campaña</div>
   <h2 class="in d2" style="font-size:70px">Una marca que <i>se siente</i></h2>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:10px">
-    <figure class="in d3" style="margin:0"><div style="height:560px;border-radius:30px;background:#e9a5ad url(pres/camp-agua.png) center/cover"></div><figcaption style="font:500 22px var(--ui);margin-top:12px">Espectacular «Tu cuerpo no se pausa»</figcaption></figure>
-    <figure class="in d4" style="margin:0"><div style="height:560px;border-radius:30px;background:#f3ebe8 url(pres/camp-bolsa.png) center/contain no-repeat"></div><figcaption style="font:500 22px var(--ui);margin-top:12px">La bolsa de agua caliente, reinventada</figcaption></figure>
-    <figure class="in d5" style="margin:0"><div style="height:560px;border-radius:30px;background:#fff url(brand/kit-soma.webp) center/contain no-repeat"></div><figcaption style="font:500 22px var(--ui);margin-top:12px">Kit SOMA · mármol rosa · $1,149</figcaption></figure>
-    <figure class="in d6" style="margin:0"><div style="height:560px;border-radius:30px;background:#fff url(brand/kit-rose-gold.webp) center/contain no-repeat"></div><figcaption style="font:500 22px var(--ui);margin-top:12px">Kit Rose Gold · lo armas a tu gusto</figcaption></figure>
+  <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:34px;margin-top:10px;align-items:center">
+    <figure class="in d3" style="margin:0"><img src="pres/camp-agua.png" alt="Espectacular" style="width:100%;display:block;border-radius:26px;box-shadow:0 20px 44px rgba(110,30,50,.18)"><figcaption style="font:500 24px var(--ui);margin-top:14px">Espectacular «Tu cuerpo no se pausa»</figcaption></figure>
+    <figure class="in d4" style="margin:0"><img src="pres/camp-bolsa.png" alt="Bolsa de agua caliente" style="width:100%;max-height:640px;object-fit:contain;display:block;border-radius:26px"><figcaption style="font:500 24px var(--ui);margin-top:14px">La bolsa de agua caliente, reinventada</figcaption></figure>
   </div>
   <div class="foot"></div><div class="who">Belinda</div>
+</section>
+
+<!-- 15b Identidad de marca (Mia) -->
+<section class="sl" style="background:linear-gradient(180deg,#fdf6f4,#f6e4e1)" data-who="Mia" data-title="Identidad de marca">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div class="eyebrow in d1">Identidad de marca · diseño de Mia</div>
+    <h2 class="in d2" style="font-size:64px;margin-top:6px">Diseñada para <i>sentirse</i></h2></div>
+    <img class="in d3" src="brand/mascota-frente.png" alt="Ajolote SOMA" style="height:190px;margin-bottom:-6px">
+  </div>
+  <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:30px;margin-top:22px">
+    <div class="card in d3" style="padding:28px 32px;display:flex;flex-direction:column;justify-content:center">
+      <div style="height:150px;background:var(--p7);-webkit-mask:url(brand/logo-mask-sin-slogan.png) left center/contain no-repeat;mask:url(brand/logo-mask-sin-slogan.png) left center/contain no-repeat"></div>
+      <div style="font:500 22px/1.45 var(--ui);color:var(--mut);margin-top:16px">Tipografía <b style="color:var(--ink)">Magic Retro</b>. Dentro de las letras: coral, algas, abanico y estrella de mar, el agua del ajolote.</div>
+    </div>
+    <div class="card in d4" style="padding:28px 32px">
+      <div style="font:600 18px var(--ui);letter-spacing:.16em;color:var(--p7)">PALETA · 7 ROSAS</div>
+      <div style="display:flex;gap:10px;margin-top:16px"><div style="flex:1;height:96px;border-radius:16px;background:#F4D2CD"></div><div style="flex:1;height:96px;border-radius:16px;background:#ECB7B4"></div><div style="flex:1;height:96px;border-radius:16px;background:#E49C9D"></div><div style="flex:1;height:96px;border-radius:16px;background:#DB858B"></div><div style="flex:1;height:96px;border-radius:16px;background:#D3707C"></div><div style="flex:1;height:96px;border-radius:16px;background:#CB5C70"></div><div style="flex:1;height:96px;border-radius:16px;background:#C34966"></div></div>
+      <div style="font:500 21px/1.45 var(--ui);color:var(--mut);margin-top:16px">Claros: cuidado y calma. Intensos: fuerza, para que no se vea infantil.</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:26px">
+    <figure class="in d5" style="margin:0"><div style="height:330px;border-radius:24px;background:#fff url(brand/empaque.webp) center/contain no-repeat;box-shadow:0 16px 34px rgba(110,30,50,.12)"></div><figcaption style="font:500 21px var(--ui);margin-top:10px">Caja del parche · mármol rosa con la S</figcaption></figure>
+    <figure class="in d6" style="margin:0"><div style="height:330px;border-radius:24px;background:#fff url(brand/kit-soma.webp) center/contain no-repeat;box-shadow:0 16px 34px rgba(110,30,50,.12)"></div><figcaption style="font:500 21px var(--ui);margin-top:10px">Kit SOMA · la S en dorado</figcaption></figure>
+    <figure class="in d6" style="margin:0"><div style="height:330px;border-radius:24px;background:#fff url(brand/kit-rose-gold.webp) center/contain no-repeat;box-shadow:0 16px 34px rgba(110,30,50,.12)"></div><figcaption style="font:500 21px var(--ui);margin-top:10px">Kit Rose Gold · cajón que tú armas</figcaption></figure>
+  </div>
+  <div class="foot"></div><div class="who">Mia</div>
 </section>
 
 <!-- 16 Competencia -->
@@ -511,7 +536,8 @@ const NOTES=[
 `«Y la web cuenta la historia mientras bajas: se arma el parche, late el ciclo y se abre la caja. Código propio y video hecho con IA.» → Belinda`,
 `«Hicimos la cuenta: en La Laguna hay 463 mil mujeres de 10 a 49 años y 231 mil tienen molestias frecuentes. Empezamos con estudiantes como Valeria, de 20 años, que pierde días de clase por cólicos. Meta del año 1: 1,400 clientas.»`,
 `«Construimos en público: lives cada jueves donde la comunidad vota, creadoras que ganan con su código, y tarjetas NFC que abren nuestras redes y la app.»`,
-`«Y la marca se siente: el espectacular «Tu cuerpo no se pausa», la bolsa de agua caliente reinventada y dos kits.» → Abril`,
+`«Y la campaña se siente: el espectacular «Tu cuerpo no se pausa» y la bolsa de agua caliente, reinventada.» → Mia`,
+`«Yo diseñé la identidad de SOMA. El logo escribe SOMA en Magic Retro, con curvas suaves y aire retro, y dentro de las letras hay coral, algas, un abanico y una estrella de mar: el agua donde vive el ajolote, nuestra mascota, que se regenera como el ciclo. Usamos siete tonos de rosa: los claros son cuidado y los intensos son fuerza, para que no se vea infantil. Y las cajas: el parche llega en mármol rosa con la S; el Kit SOMA es más compacto, con la S en dorado; y el Kit Rose Gold es un cajón que tú armas a tu gusto.» → Abril`,
 `«La competencia: Beurer, 4,282 pesos. Livia, 2,220. Myoovi, 1,880. Ninguno junta calor, vibración y app propia. SOMA: 789 y 1,099. Y lo tenemos medido en un FODA. Fortalezas: encuesta de 90 personas, marca terminada y laboratorio universitario. Oportunidades: un mercado menstrual de 8,700 millones de pesos que crece 4% al año, 66% sin información y un tabú que se cae: el 92% dice que hablar de esto no debería estar mal visto. Debilidades: no tenemos capital ni experiencia regulatoria; por eso preventa y asesoras. Amenazas: el dólar, los aranceles a China, competidores con tecnología probada y el calor de Torreón; por eso la vibración y el TENS funcionan sin calor. Estrategia: lanzar primero el Esencial, el de menor riesgo, y ensamblar aquí.»`,
 `«Chips y tarjetas de LCSC y JLCPCB, en Shenzhen; silicona, resina y fundas, de La Laguna. Ensamblamos en Torreón: dos técnicas, 180 parches al mes, y el 100% se prueba antes de empacar: temperatura, corte, vibración, Bluetooth y NFC. Vendemos en línea, en Mercado Libre, en farmacias y en escuelas.»`,
 `«Ahora, los números. 789 pesos se dividen así: 480 de costo variable, 97 de fijos, 104 de utilidad y 109 de IVA. Tres cifras: equilibrio en 88 parches al mes, inversión de 288 mil, y SOMA+ a 59 pesos al mes como ingreso recurrente. Ventas: 1.24 millones el año 1, 2.6 el año 2 y 4.59 el año 3. El margen sube de 18 a 25 por ciento, y con 180 parches al mes el primer año deja 220 mil de utilidad antes de impuestos.»`,
@@ -690,7 +716,7 @@ qrSvg(ctrl,document.getElementById('qrBig'),8);qrSvg(ctrl,document.getElementByI
 const st=document.getElementById('status');let conns=[];
 function send(){const m={t:'state',i:cur,n:S.length,title:S[cur].dataset.title,who:S[cur].dataset.who,note:NOTES[cur]||'',next:S[cur+1]?S[cur+1].dataset.title+' · '+S[cur+1].dataset.who:'Fin',list:S.map(s=>[s.dataset.title,s.dataset.who]),muted};conns.forEach(c=>{try{c.open&&c.send(m)}catch(e){}})}
 let peer;function startPeer(){try{peer=new Peer('soma-'+room);
- peer.on('open',()=>st.textContent='Control listo · sala '+room+' · Q muestra el QR · M sonido');
+ peer.on('open',()=>{st.textContent='Control listo · sala '+room+' · Q muestra el QR';st.style.opacity=1;clearTimeout(window._stT);window._stT=setTimeout(()=>st.style.opacity=0,5000)});
  peer.on('connection',c=>{conns.push(c);c.on('open',()=>{st.textContent='Celular conectado';send();SFX.ding()});c.on('data',d=>{if(d.t==='next')go(cur+1);else if(d.t==='prev')go(cur-1);else if(d.t==='go')go(d.i);else if(d.t==='mute'){muted=!muted;send()}});c.on('close',()=>{conns=conns.filter(x=>x!==c);st.textContent='Celular desconectado'})});
  peer.on('error',e=>{st.textContent='Control: '+e.type+' · usa teclado';if(e.type==='unavailable-id'){setTimeout(()=>{try{peer.destroy()}catch(_){};startPeer()},3000)}});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
